@@ -41,8 +41,14 @@ button{cursor:pointer;font-weight:700}
 <div class="step" style="text-align:center">
 <h2>الموقع من تصميم المطيري 🐪</h2>
 <p>سويته لكم مجاني من القلب، ولا تنسوني من دعواتكم الطيبة 🤲</p>
-<p><b>تابعوني في تيك توك: <bdi dir="ltr">swr305_</bdi></b></p>
+<p><b>تابعوني في تيك توك:</b></p>
+<p><a href="https://www.tiktok.com/@swr305_" target="_blank" rel="noopener" style="display:inline-block;padding:12px 22px;border-radius:12px;background:#111;color:#fff;border:1px solid #888;font-weight:700;text-decoration:none">افتح حسابي <bdi dir="ltr">@swr305_</bdi></a></p>
 <p style="color:#e5484d;font-weight:700">⚠️ انتبهوا من السرّاقين! الموقع مجاني، لا أحد يبيعه عليكم.</p>
+</div>
+<div class="step" style="text-align:center">
+<h2>قيّم الموقع ⭐</h2>
+<iframe src="https://docs.google.com/forms/d/e/1FAIpQLSfeWP0ZqhJkTQqjzr4V7wmIRGpT9sw4PQPL0Yr0LQel_P2dDw/viewform?embedded=true" title="تقييم الموقع" loading="lazy" style="width:100%;height:700px;border:0;border-radius:12px;background:#fff"></iframe>
+<p><a href="https://docs.google.com/forms/d/e/1FAIpQLSfeWP0ZqhJkTQqjzr4V7wmIRGpT9sw4PQPL0Yr0LQel_P2dDw/viewform" target="_blank" rel="noopener" style="color:inherit">إذا ما طلع النموذج، اضغط هنا</a></p>
 </div>
 <div id="e-site">
 <p>الموقع فيه ثلاث أقسام: <b>التشكيلة</b>، و<b>اختيار المولود</b>، و<b>الشرح</b>. وزر فوق للتبديل بين الصباحي والليلي.</p><div class="step"><h2>١. ارفع البطاقات</h2><p>من «التشكيلة» اضغط «اختيار ملفات» وحدد لقطات بطاقات النياق، وخل الصفحة مفتوحة لين تخلص. الموقع يقرأ العمر والمجموع والصفات السبع.</p><p>«اعرض الزوم وقت القراءة» يقرّب لك كل رقم وهو يقراه، وإذا شلت العلامة تصير القراءة أسرع. «إيقاف» يوقف القراءة، و«إضافة يدوياً» تكتب البطاقة بنفسك.</p><p class="eg"><b>مثال:</b> بطاقة فيها الرأس 385، الرموش 382، الأذن 382، السنام 383، الرقبة 383، الشفاه 383، الأنف 383. المجموع 2681 والتباعد 385 − 382 = 3.</p></div>
@@ -66,7 +72,7 @@ button{cursor:pointer;font-weight:700}
 <section>
 <h2>صور البطاقات</h2>
 <label>عدد النياق<input id="n" inputmode="numeric" value="5"></label>
-<input type="file" id="files" accept="image/*" multiple>
+<input type="file" id="files" accept="image/*,application/pdf,.pdf" multiple>
 <p id="status" role="status">ارفع لقطة شاشة للبطاقة وبيقرأ الصفات السبع. اضغط على الصورة لتكبيرها، وعدّل الاسم والجنس.</p>
 <label><input type="checkbox" id="zz" checked style="width:auto"> اعرض الزوم وقت القراءة</label>
 <div id="zb" class="camel" hidden style="text-align:center"><canvas id="zc" width="500" height="300" style="width:100%;border-radius:10px"></canvas><b id="zt" class="res"></b></div>
@@ -222,12 +228,34 @@ async function ocr(blob){
 }
 let stop=false;
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function fromPdf(files){
+  const out=[],base='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+  for(const f of files){
+    if(!/\.pdf$/i.test(f.name)&&f.type!=='application/pdf'){out.push(f);continue}
+    try{
+      $('status').textContent='جاري فتح ملف PDF…';
+      if(!window.pdfjsLib)await new Promise((ok,no)=>document.head.append(el('script',{src:base+'pdf.min.js',onload:ok,onerror:no})));
+      pdfjsLib.GlobalWorkerOptions.workerSrc=base+'pdf.worker.min.js';
+      const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer(),isEvalSupported:false}).promise;
+      for(let p=1;p<=pdf.numPages&&!stop;p++){
+        const page=await pdf.getPage(p),v=page.getViewport({scale:1});
+        const view=page.getViewport({scale:1600/Math.max(v.width,v.height)});
+        const c=el('canvas',{width:view.width,height:view.height});
+        await page.render({canvasContext:c.getContext('2d'),viewport:view}).promise;
+        const b=await new Promise(r=>c.toBlob(r,'image/png'));
+        out.push(new File([b],f.name.replace(/\.pdf$/i,'')+'-'+p+'.png',{type:'image/png'}));
+      }
+    }catch(x){out.push(f)}
+  }
+  return out;
+}
 $('files').onchange=async e=>{
-  const input=e.target,files=[...input.files];input.value='';input.disabled=true;stop=false;$('stop').hidden=false;
+  const input=e.target;let files=[...input.files];input.value='';input.disabled=true;stop=false;$('stop').hidden=false;
   let sample=null,lock=null;try{sample=await window.claude?.use('sample')}catch(x){}
   try{lock=await navigator.wakeLock?.request('screen')}catch(x){}
   let done=0,bad=0,skip=0,why='',last='',smart=!!sample;
   const seen=new Set(list.map(c=>c.f).filter(Boolean));
+  files=await fromPdf(files);
   for(let k=0;k<files.length&&!stop;k++){
     const f=files[k],key=f.name+'|'+f.size;
     if(seen.has(key)){const old=list.find(o=>o.f===key);if(old&&!old.sig)try{const b=await shrink(f),r=await ocr(b);old.sig=r.sig;old.src=old.src||r.src;old.color=old.color||list.find(o=>o.color&&sameColor(o.sig,r.sig))?.color||'';imgs[old.id]=URL.createObjectURL(await shrink(b,900));save()}catch(x){}skip++;continue}
