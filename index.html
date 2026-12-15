@@ -577,15 +577,13 @@ g('shin').addEventListener('paste',e=>{
   if(t.trim()){e.preventDefault();doImport(t)}
 });
 })()</script>
-<p style="text-align:center;opacity:.6;font-size:.85em">الإصدار 3.1 · آخر تحديث 15 ديسمبر 2026</p>
+<p style="text-align:center;opacity:.6;font-size:.85em">الإصدار 3.2 · آخر تحديث 15 ديسمبر 2026</p>
 <dialog id="news" style="max-height:80vh;overflow:auto;max-width:320px;border-radius:16px;border:1px solid #888;background:#141414;color:#fff;text-align:center;direction:rtl">
 <form method="dialog" style="text-align:left;margin:0"><button style="padding:6px 16px;font-size:.9em;background:#e5484d;color:#fff;border:1px solid #e5484d;border-radius:8px">تخطي</button></form>
-<h2 style="margin-top:4px">🐪 أبشروا بالجديد!</h2>
-<p>🌐 جديد: غرف أونلاين في بطولة النداء! أنشئ غرفة بأي اسم وشاركه مع أصدقائك وتنافسوا من أجهزة مختلفة</p>
-<p>🚪 قائمة بالغرف المتاحة: غرفة مفتوحة للكل، أو مقفلة 🔒 بكلمة سر من ٤ حروف أو أرقام</p>
-<p>⏱️ عد تنازلي ٥ ثواني قبل بدء الغرفة، وتقدر تلغي استعدادك وينلغي العد</p>
-<p>⚠️ تنبيه عند إنشاء الغرفة: أعط أصحابك الاسم قبل لا تنشئها</p>
-<p>📖 شوف طريقة الدخول بالصور في تبويب «الشرح»</p>
+<h2 style="margin-top:4px">🐪 الجديد في 3.2</h2>
+<p>💬 دردشة بالكود: كلام وصور وأكواد، بألوان للأعضاء وقائمة أعضاء</p>
+<p>🔓 غرف النداء: مفتوحة للكل أو بكلمة سر</p>
+<p>👥 تحديد عدد اللاعبين من ٢ إلى ٥٠٠</p>
 </dialog>
 <script>(()=>{
 const g=i=>document.getElementById(i),E=el;
@@ -1273,7 +1271,7 @@ function askPw(name){
   try{nameIn.value=localStorage.getItem('mzn_nick')||''}catch(e){}
   g('nd-setup').append(E('div',{className:'camel',style:'margin-top:14px'},
     E('h2',{textContent:'🌐 العب مع أصدقائك (غرفة)'}),
-    E('p',{className:'note',textContent:'المضيف يحدد الشروط فوق، ويكتب اسم للغرفة وكلمة سر (٤ حروف أو أرقام)، أو يختار «بدون كلمة سر» وتصير الغرفة مفتوحة للكل، ويضغط «أنشئ غرفة». واللي يبي يدخل يختار الغرفة من «الغرف المتاحة» تحت، ويكتب كلمة السر إذا الغرفة عليها قفل 🔒. الأفضل المضيف يحدد أدنى وأعلى مجموع عشان تناسب نياق الكل. الذكاء الاصطناعي ما يدخل في الغرف.'}),
+    E('p',{className:'note',textContent:'المضيف يكتب اسم الغرفة ويختار كلمة سر أو بدون، واللي يبي يدخل يختارها من «الغرف المتاحة».'}),
     E('div',{className:'g'},L('اسمك',nameIn),L('اسم الغرفة (للمضيف)',codeIn),L('أقصى عدد للاعبين (٢ إلى ٥٠٠، يشمل المضيف)',maxIn),pwBox),
     E('button',{className:'big',textContent:'أنشئ غرفة بالشروط اللي فوق',onclick:()=>mkHost()}),
     E('h2',{textContent:'🚪 الغرف المتاحة',style:'margin-top:16px'}),
@@ -1295,15 +1293,19 @@ const h53=(s,seed)=>{let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<s.l
 const norm=v=>String(v||'').normalize('NFKC').replace(/\s+/g,'').toLowerCase();
 const pid=c=>'mzc-'+h53(norm(c),3).toString(36)+h53(norm(c),11).toString(36);
 const PO={config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'}]}};
-const LIM={text:4000,code:20000,img:700000};
-let C=null,gen=0;
+const LIM={text:4000,code:20000,img:700000},IMG=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/;
+const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const col=(n,a)=>'hsla('+(h53(norm(n),5)%360)+',75%,55%,'+a+')';
+const mkId=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
+const dur=ms=>{const m=Math.floor(ms/60000);if(m<1)return 'أقل من دقيقة';if(m<60)return ar(m)+' دقيقة';const h=Math.floor(m/60),r=m%60;return ar(h)+' ساعة'+(r?' و'+ar(r)+' دقيقة':'')};
+let C=null,gen=0,msgs=[],seen=new Set(),roster=[],saveTm=0,sortTm=0,rInt=0;
 const card='border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px;';
 const nameIn=el('input',{placeholder:'اسمك',maxLength:14,autocomplete:'off'}),codeIn=el('input',{placeholder:'كود الدردشة (مثال: قبيلة الشمال)',maxLength:30,autocomplete:'off'});
 try{nameIn.value=localStorage.getItem('mzn_nick')||''}catch(e){}
 const joinMsg=el('p',{className:'note',role:'status'});
 const joinP=el('div',{},
   el('h2',{textContent:'💬 دردشة بالكود'}),
-  el('p',{className:'note',textContent:'اكتب كود للدردشة وأرسله لأصحابك، وكل من يكتب نفس الكود يدخل نفس الدردشة. تقدر ترسل كلام وصور نياق وأكواد. الدردشة سرية: ما تظهر في أي قائمة، وما يظهر عدد الموجودين ولا من دخل أو طلع، والرسائل ما تنحفظ، ومن يدخل متأخر ما يشوف الرسائل اللي قبله. إذا طلع الكل منها تنتهي. الكود هو المفتاح الوحيد، فاختر كود طويل وصعب التخمين.'}),
+  el('p',{className:'note',textContent:'اكتب كود وأرسله لأصحابك، وكل من يكتب نفس الكود يدخل نفس الدردشة.'}),
   el('div',{className:'g'},el('label',{},'اسمك',nameIn),el('label',{},'كود الدردشة',codeIn)),
   el('button',{className:'big',textContent:'ادخل الدردشة',onclick:()=>{
     const n=nameIn.value.trim().slice(0,14),c=codeIn.value;
@@ -1313,72 +1315,104 @@ const joinP=el('div',{},
     try{localStorage.setItem('mzn_nick',n)}catch(e){}
     joinMsg.textContent='جاري الاتصال…';start(n,c)}}),
   joinMsg);
-const hdr=el('b'),cnt=el('span',{className:'note'}),st=el('p',{className:'note',role:'status'});
+const hdr=el('b'),st=el('p',{className:'note',role:'status'});
+const rSum=el('summary',{style:'cursor:pointer;font-weight:700'}),rBox=el('div',{style:'margin-top:8px;display:flex;flex-direction:column;gap:6px'});
+const rDet=el('details',{style:card+'margin:8px 0'},rSum,rBox);
 const log=el('div',{style:'display:flex;flex-direction:column;gap:8px;max-height:52vh;min-height:160px;overflow-y:auto;padding:8px;'+card+'margin:8px 0'});
 const box=el('textarea',{rows:2,placeholder:'اكتب رسالتك أو الصق كود…',maxLength:LIM.code,style:'width:100%;font:inherit;padding:9px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)'});
-const file=el('input',{type:'file',accept:'image/*',hidden:true,onchange:()=>{const f=file.files[0];file.value='';if(f)pic(f)}});
+const file=el('input',{type:'file',accept:'image/*',multiple:true,hidden:true,onchange:()=>{const fs=[...file.files].slice(0,10);file.value='';(async()=>{for(const f of fs)await pic(f);st.textContent=''})()}});
 const sendBtn=el('button',{className:'big',textContent:'إرسال',onclick:()=>{const v=box.value.trim();if(!v)return;send(v.length>300||v.includes('\n')?'code':'text',v);box.value=''}});
 const codeBtn=el('button',{textContent:'📋 إرسال ككود',onclick:()=>{const v=box.value.trim();if(!v)return;send('code',v);box.value=''}});
-const picBtn=el('button',{textContent:'🖼️ صورة ناقة',onclick:()=>file.click()});
+const picBtn=el('button',{textContent:'🖼️ صور النياق',onclick:()=>file.click()});
 const leaveBtn=el('button',{textContent:'خروج',style:'width:auto;padding:4px 14px',onclick:leave});
 const chatP=el('div',{hidden:true},
-  el('div',{style:'display:flex;justify-content:space-between;align-items:center;gap:8px'},el('div',{},'💬 ',hdr,' ',cnt),leaveBtn),
-  log,box,el('div',{style:'display:flex;gap:8px;flex-wrap:wrap;margin-top:6px'},sendBtn,codeBtn,picBtn),file,st);
+  el('div',{style:'display:flex;justify-content:space-between;align-items:center;gap:8px'},el('div',{},'💬 ',hdr),leaveBtn),
+  rDet,log,box,el('div',{style:'display:flex;gap:8px;flex-wrap:wrap;margin-top:6px'},sendBtn,codeBtn,picBtn),file,st);
 root.append(joinP,chatP);
 
+function drawRoster(){
+  const t=Date.now();rSum.textContent='👥 الأعضاء ('+ar(roster.length)+')';
+  rBox.replaceChildren(...roster.map(x=>el('div',{style:'display:flex;align-items:center;gap:8px'},
+    el('span',{style:'width:12px;height:12px;border-radius:50%;flex:none;background:'+col(x.n,1)}),
+    el('b',{style:'color:'+col(x.n,1),textContent:x.n+(C&&x.n===C.name?' (أنت)':'')}),
+    el('span',{className:'note',style:'margin-inline-start:auto',textContent:'داخل من '+dur(t-x.at)}))));
+}
+function setRoster(l){const t=Date.now();roster=(Array.isArray(l)?l:[]).slice(0,300).map(x=>({n:String(x&&x.n||'لاعب').slice(0,14),at:t-(+(x&&x.a)||0)}));drawRoster()}
+function members(me){const t=Date.now();return [{n:me.name,a:t-me.at},...[...me.conns].filter(c=>c.nm).map(c=>({n:c.nm,a:t-c.at}))]}
+function pushRoster(me){const l=members(me);setRoster(l);me.conns.forEach(c=>{try{c.open&&c.nm&&c.send({t:'roster',l})}catch(e){}})}
+
 function line(t){log.append(el('div',{className:'note',style:'text-align:center',textContent:t}));log.scrollTop=log.scrollHeight}
-function add(m,mine){
-  const b=el('div',{style:'padding:7px 10px;border-radius:10px;max-width:92%;align-self:'+(mine?'flex-start':'flex-end')+';background:'+(mine?'rgba(46,204,113,.15)':'rgba(128,128,128,.15)')});
-  b.append(el('div',{className:'note',style:'font-weight:700',textContent:m.n+(mine?' (أنت)':'')}));
-  if(m.k==='img'){
-    b.append(el('img',{src:m.d,style:'max-width:100%;max-height:260px;border-radius:8px;cursor:zoom-in',onclick:()=>zoom(m.d)}));
-  }else if(m.k==='code'){
-    b.append(el('pre',{style:'white-space:pre-wrap;word-break:break-all;direction:ltr;text-align:left;margin:4px 0;max-height:180px;overflow:auto;font-size:.85rem',textContent:m.d}),
-      el('button',{textContent:'نسخ الكود',style:'width:auto;padding:2px 12px',onclick:ev=>{const t=ev.currentTarget;try{navigator.clipboard.writeText(m.d);t.textContent='تم ✓'}catch(e){}}}));
-  }else b.append(el('div',{style:'white-space:pre-wrap;word-break:break-word',textContent:m.d}));
+function draw(m){
+  const mine=C&&m.n===C.name;
+  const b=el('div',{style:'padding:7px 10px;border-radius:10px;max-width:92%;align-self:'+(mine?'flex-start':'flex-end')+';background:'+col(m.n,.18)+';border-inline-start:4px solid '+col(m.n,1)});
+  b.append(el('div',{style:'font-weight:700;font-size:.85rem;color:'+col(m.n,1),textContent:m.n+(mine?' (أنت)':'')}));
+  if(m.k==='img')b.append(el('img',{src:m.d,style:'max-width:100%;max-height:260px;border-radius:8px;cursor:zoom-in',onclick:()=>zoom(m.d)}));
+  else if(m.k==='code')b.append(el('pre',{style:'white-space:pre-wrap;word-break:break-all;direction:ltr;text-align:left;margin:4px 0;max-height:180px;overflow:auto;font-size:.85rem',textContent:m.d}),
+    el('button',{textContent:'نسخ الكود',style:'width:auto;padding:2px 12px',onclick:ev=>{const t=ev.currentTarget;try{navigator.clipboard.writeText(m.d);t.textContent='تم ✓'}catch(e){}}}));
+  else b.append(el('div',{style:'white-space:pre-wrap;word-break:break-word',textContent:m.d}));
   log.append(b);log.scrollTop=log.scrollHeight;
 }
+const render=()=>{log.replaceChildren();msgs.forEach(draw)};
 function zoom(src){
   const d=el('dialog',{style:'max-width:96vw;padding:8px;border-radius:12px;background:#141414;border:1px solid #888;text-align:center'});
   const close=()=>{try{d.close()}catch(e){}d.remove()};
   d.append(el('img',{src,style:'max-width:100%;max-height:80vh'}),el('br'),el('button',{textContent:'إغلاق',style:'margin-top:8px',onclick:close}));
   d.addEventListener('cancel',()=>d.remove());document.body.append(d);if(d.showModal)d.showModal();else d.setAttribute('open','');
 }
-function clean(m,name){
-  if(!m||typeof m.d!=='string'||!LIM[m.k]||m.d.length>LIM[m.k])return null;
-  if(m.k==='img'&&!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(m.d))return null;
-  return {t:'msg',k:m.k,n:String(name||'لاعب').slice(0,14),d:m.d};
+function trim(l,keep){let n=0;const o=[];for(let i=l.length-1;i>=0;i--){const m=l[i];if(m.k==='img'&&++n>keep)o.unshift({...m,k:'text',d:'🖼️ (صورة قديمة)'});else o.unshift(m)}return o}
+function saveNow(){clearTimeout(saveTm);if(!C)return;const l=msgs.slice(-200);for(const k of [8,3,0]){try{localStorage.setItem(C.key,JSON.stringify(trim(l,k)));return}catch(e){}}}
+const save=()=>{clearTimeout(saveTm);saveTm=setTimeout(saveNow,400)};
+function load(me){
+  msgs=[];seen=new Set();
+  try{const a=JSON.parse(localStorage.getItem(me.key)||'[]');if(Array.isArray(a))a.forEach(x=>{const y=clean(x,x&&x.n,true);if(y&&!seen.has(y.id)){seen.add(y.id);msgs.push(y)}})}catch(e){}
+  msgs.sort((a,b)=>a.ts-b.ts);
 }
-const cntSet=n=>{cnt.textContent='(المتصلين: '+n+')'};
-function pushCnt(me){}
+function clean(m,name,fromHost){
+  if(!m||typeof m.d!=='string'||!LIM[m.k]||m.d.length>LIM[m.k])return null;
+  if(m.k==='img'&&!IMG.test(m.d))return null;
+  const id=typeof m.id==='string'&&/^[a-z0-9]{6,30}$/.test(m.id)?m.id:mkId();
+  const ts=fromHost&&Number.isFinite(+m.ts)?+m.ts:Date.now();
+  return {id,ts,k:m.k,n:String(name||'لاعب').slice(0,14),d:m.d};
+}
+function addMsg(m,live){
+  if(seen.has(m.id))return;seen.add(m.id);
+  const last=msgs.length?msgs[msgs.length-1].ts:0;msgs.push(m);
+  if(live&&m.ts>=last)draw(m);else{clearTimeout(sortTm);sortTm=setTimeout(()=>{msgs.sort((a,b)=>a.ts-b.ts);render()},80)}
+  save();
+}
 function send(k,d){
   if(!C||(!C.host&&!(C.conn&&C.conn.open)))return st.textContent='ما فيه اتصال الحين، نعيد الاتصال…';
   if(d.length>LIM[k])return st.textContent='الرسالة طويلة.';
-  const m={t:'msg',k,n:C.name,d};add(m,true);
-  try{if(C.host){C.conns.forEach(c=>{try{c.open&&c.send(m)}catch(e){}})}else C.conn.send(m)}catch(e){st.textContent='تعذّر الإرسال.'}
+  const m={id:mkId(),ts:Date.now(),k,n:C.name,d};addMsg(m,true);
+  try{if(C.host)C.conns.forEach(c=>{try{c.open&&c.send({t:'msg',...m})}catch(e){}});else C.conn.send({t:'msg',id:m.id,k,d})}catch(e){st.textContent='تعذّر الإرسال.'}
 }
 function pic(f){
-  const r=new FileReader();
-  r.onload=()=>{const im=new Image();
-    im.onload=()=>{let M=1000,out='';
-      for(let i=0;i<3;i++){const s=Math.min(1,M/Math.max(im.width,im.height));const cv=el('canvas');cv.width=Math.max(1,Math.round(im.width*s));cv.height=Math.max(1,Math.round(im.height*s));cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);out=cv.toDataURL('image/jpeg',.7);if(out.length<=LIM.img)break;M=Math.round(M*.7)}
-      if(out.length>LIM.img)return st.textContent='الصورة كبيرة، جرّب صورة ثانية.';
-      st.textContent='';send('img',out)};
-    im.onerror=()=>{st.textContent='تعذّر قراءة الصورة.'};im.src=r.result};
-  r.onerror=()=>{st.textContent='تعذّر قراءة الصورة.'};r.readAsDataURL(f);
+  return new Promise(res=>{
+    st.textContent='جاري إرسال الصور…';
+    const r=new FileReader();
+    r.onload=()=>{const im=new Image();
+      im.onload=()=>{let M=1000,out='';
+        for(let i=0;i<3;i++){const s=Math.min(1,M/Math.max(im.width,im.height));const cv=el('canvas');cv.width=Math.max(1,Math.round(im.width*s));cv.height=Math.max(1,Math.round(im.height*s));cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);out=cv.toDataURL('image/jpeg',.7);if(out.length<=LIM.img)break;M=Math.round(M*.7)}
+        if(out.length>LIM.img)st.textContent='وحدة من الصور كبيرة وتخطيتها.';else send('img',out);
+        setTimeout(res,150)};
+      im.onerror=()=>{st.textContent='تعذّر قراءة صورة.';res()};im.src=r.result};
+    r.onerror=()=>{st.textContent='تعذّر قراءة صورة.';res()};r.readAsDataURL(f);
+  });
 }
 function kill(me){try{me.conn&&me.conn.close()}catch(e){}try{me.peer&&me.peer.destroy()}catch(e){}}
 function show(on){joinP.hidden=on;chatP.hidden=!on}
-function leave(){if(C){C.left=true;kill(C);C=null}log.replaceChildren();st.textContent='';joinMsg.textContent='';show(false)}
-function fail(me,t){if(C!==me)return;kill(me);C=null;show(false);joinMsg.textContent=t}
+function leave(){saveNow();if(C){C.left=true;kill(C);C=null}clearInterval(rInt);msgs=[];seen=new Set();roster=[];log.replaceChildren();st.textContent='';joinMsg.textContent='';show(false)}
+function fail(me,t){if(C!==me)return;kill(me);C=null;clearInterval(rInt);show(false);joinMsg.textContent=t}
 function enter(me,first){
   if(C!==me)return;show(true);hdr.textContent=me.code;st.textContent='';
-  if(first)log.replaceChildren();
-  if(me.host)pushCnt(me);
+  if(first)render();
+  clearInterval(rInt);rInt=setInterval(drawRoster,20000);
+  if(me.host)pushRoster(me);else drawRoster();
 }
 function start(name,code,keep){
   if(C){C.left=true;kill(C)}
-  const me=C={name,code,id:pid(code),conns:new Set(),hist:[],g:++gen,host:false,keep:!!keep};
+  const me=C={name,code,id:pid(code),conns:new Set(),g:++gen,host:false,keep:!!keep,at:Date.now()};
+  me.key='mzc_'+me.id;if(!keep)load(me);
   const hp=me.peer=new Peer(me.id,PO);
   hp.on('open',()=>{me.host=true;enter(me,!keep);if(keep)line('أنت الحين مستضيف الدردشة.')});
   hp.on('error',e=>{
@@ -1390,16 +1424,22 @@ function start(name,code,keep){
   hp.on('connection',cn=>{
     cn.on('data',m=>{
       if(C!==me||!m)return;
-      if(m.t==='hello'){
+      if(m.t==='hello'&&!cn.nm){
         if(me.conns.size>=300)return cn.close();
-        cn.nm=String(m.n||'لاعب').slice(0,14);me.conns.add(cn);
+        const base=String(m.n||'لاعب').slice(0,14);let n=base,k=2;
+        const taken=x=>x===me.name||[...me.conns].some(c=>c.nm===x);
+        while(taken(n))n=base.slice(0,12)+k++;
+        cn.nm=n;cn.at=Date.now();me.conns.add(cn);
+        try{cn.send({t:'welcome',n});trim(msgs.slice(-200),10).forEach(x=>cn.send({t:'msg',...x,h:1}))}catch(e){}
+        pushRoster(me);line('👋 '+n+' دخل الدردشة');
+        me.conns.forEach(c=>{if(c!==cn&&c.nm){try{c.open&&c.send({t:'sys',m:'👋 '+n+' دخل الدردشة'})}catch(e){}}});
       }else if(m.t==='msg'&&me.conns.has(cn)){
-        const x=clean(m,cn.nm);if(!x)return;
-                me.conns.forEach(c=>{if(c!==cn){try{c.open&&c.send(x)}catch(e){}}});
-        add(x);
+        const x=clean(m,cn.nm,false);if(!x||seen.has(x.id))return;
+        me.conns.forEach(c=>{if(c!==cn){try{c.open&&c.send({t:'msg',...x})}catch(e){}}});
+        addMsg(x,true);
       }
     });
-    cn.on('close',()=>{if(C===me)me.conns.delete(cn)});
+    cn.on('close',()=>{if(C===me&&me.conns.delete(cn))pushRoster(me)});
   });
 }
 function joinAs(me){
@@ -1412,10 +1452,10 @@ function joinAs(me){
     cn.on('open',()=>{ok=1;clearTimeout(timer);cn.send({t:'hello',n:me.name});enter(me,!me.keep)});
     cn.on('data',m=>{
       if(C!==me||!m)return;
-      if(m.t==='hist'&&Array.isArray(m.l)){m.l.forEach(x=>{const y=clean(x,x&&x.n);if(y)add(y,false)})}
-      else if(m.t==='msg'){const y=clean(m,m.n);if(y)add(y,false)}
-      else if(m.t==='cnt'){cntSet(+m.c||1)}
-      else if(m.t==='sys'&&typeof m.m==='string'){line(m.m.slice(0,60))}
+      if(m.t==='welcome'&&typeof m.n==='string'){me.name=m.n.slice(0,14);drawRoster()}
+      else if(m.t==='msg'){const y=clean(m,m.n,true);if(y)addMsg(y,!m.h)}
+      else if(m.t==='roster')setRoster(m.l);
+      else if(m.t==='sys'&&typeof m.m==='string')line(m.m.slice(0,60));
     });
     cn.on('close',()=>{
       if(C!==me||me.left)return;
@@ -1426,14 +1466,14 @@ function joinAs(me){
   });
   p.on('error',e=>{
     if(C!==me)return;
-    if(e.type==='peer-unavailable'){if(ok)return;clearTimeout(timer);const n=me.name,c=me.code;setTimeout(()=>{if(C===me)start(n,c,me.keep)},500+Math.random()*800)}
+    if(e.type==='peer-unavailable'){if(ok)return;clearTimeout(timer);const n=me.name,c=me.code,k=me.keep;setTimeout(()=>{if(C===me)start(n,c,k)},500+Math.random()*800)}
     else if(!ok)fail(me,'تعذّر الاتصال ('+e.type+').');
   });
 }
 })();
 </script>
 <script>
-(()=>{const V='3.1';
+(()=>{const V='3.2';
   const tip=()=>{
     if(document.getElementById('mz-browser'))return;
     const d=document.createElement('dialog');d.id='mz-browser';
