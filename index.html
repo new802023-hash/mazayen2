@@ -58,9 +58,9 @@ details.ex>.exb{padding:0 12px 12px}
 </div>
 
 <div id="e-site">
-<details class="ex" open><summary>🌐 كيف تلعب النداء أونلاين مع خويك</summary><div class="exb"><p>تقدر تنافس خويك من جهازين مختلفين، حتى لو كل واحد في مدينة. إلى ٦ لاعبين، والذكاء الاصطناعي ما يدخل الغرف.</p>
+<details class="ex" open><summary>🌐 كيف تلعب النداء أونلاين مع خويك</summary><div class="exb"><p>تقدر تنافس خويك من جهازين مختلفين، حتى لو كل واحد في مدينة. المضيف يحدد أقصى عدد للاعبين من ٢ إلى ٥٠٠، والذكاء الاصطناعي ما يدخل الغرف.</p>
 <div class="step"><h2>١. جهّز نياقك (الكل)</h2><p>انسخ بطاقاتك من «بطولة انتظار» والصق الكود في «بطولة النداء» خانة «نياقي». كل واحد يسوي كذا في جهازه.</p></div>
-<div class="step"><h2>٢. قول لخويك كلمة السر أول</h2><p>اختر اسم للغرفة (حرفين على الأقل) وكلمة سر من ٤ حروف أو أرقام، وأرسل كلمة السر لخويك برسالة أو واتساب قبل لا تنشئها. خويك بيلقى غرفتك في قائمة «الغرف المتاحة» ويدخلها بكلمة السر.</p><p style="color:#e5484d;font-weight:700">⚠️ قول لخويك كلمة السر قبل لا تسويها! لو طلعت من الموقع حتى لو ثانية وحدة، تنحذف الغرفة من عند خويك وتبقى عندك أنت بس وكأنها شغالة.</p><svg viewBox="0 0 360 170" role="img" aria-label="إرسال اسم الغرفة للصديق">
+<div class="step"><h2>٢. قول لخويك كلمة السر أول</h2><p>اختر اسم للغرفة (حرفين على الأقل)، وكلمة سر من ٤ حروف أو أرقام، أو اختر «بدون كلمة سر» وتصير الغرفة مفتوحة للكل وما تحتاج ترسل شي. وإذا حطيت كلمة سر أرسلها لخويك برسالة أو واتساب قبل لا تنشئها. خويك بيلقى غرفتك في قائمة «الغرف المتاحة» ويدخلها بكلمة السر.</p><p style="color:#e5484d;font-weight:700">⚠️ قول لخويك كلمة السر قبل لا تسويها! لو طلعت من الموقع حتى لو ثانية وحدة، تنحذف الغرفة من عند خويك وتبقى عندك أنت بس وكأنها شغالة.</p><svg viewBox="0 0 360 170" role="img" aria-label="إرسال اسم الغرفة للصديق">
 <rect class="b" x="10" y="30" width="110" height="110" rx="12"/><text x="65" y="60" style="fill:var(--main)">المضيف</text><text x="65" y="90" style="font-size:13px">🐪</text><text x="65" y="118" style="font-size:12px">ديوانية الشباب</text>
 <rect class="b" x="240" y="30" width="110" height="110" rx="12"/><text x="295" y="60" style="fill:var(--main)">خويك</text><text x="295" y="90" style="font-size:13px">🐪</text><text x="295" y="118" style="font-size:12px">؟؟؟</text>
 <path class="a" d="M125 85 L232 85 M222 77 L232 85 L222 93"/>
@@ -581,7 +581,7 @@ g('shin').addEventListener('paste',e=>{
 <form method="dialog" style="text-align:left;margin:0"><button style="padding:6px 16px;font-size:.9em;background:#e5484d;color:#fff;border:1px solid #e5484d;border-radius:8px">تخطي</button></form>
 <h2 style="margin-top:4px">🐪 أبشروا بالجديد!</h2>
 <p>🌐 جديد: غرف أونلاين في بطولة النداء! أنشئ غرفة بأي اسم وشاركه مع أصدقائك وتنافسوا من أجهزة مختلفة</p>
-<p>🚪 قائمة بالغرف المتاحة، وتدخلها بكلمة سر من ٤ حروف أو أرقام</p>
+<p>🚪 قائمة بالغرف المتاحة: غرفة مفتوحة للكل، أو مقفلة 🔒 بكلمة سر من ٤ حروف أو أرقام</p>
 <p>⏱️ عد تنازلي ٥ ثواني قبل بدء الغرفة، وتقدر تلغي استعدادك وينلغي العد</p>
 <p>⚠️ تنبيه عند إنشاء الغرفة: أعط أصحابك الاسم قبل لا تنشئها</p>
 <p>📖 شوف طريقة الدخول بالصور في تبويب «الشرح»</p>
@@ -926,8 +926,8 @@ function roomUI(){
   rb.replaceChildren(
     r.cdEnd?E('div',{id:'nd-cd',className:'res',style:'text-align:center;font-size:1.5rem;color:var(--gold);margin-bottom:8px',textContent:cdText(r)}):'',
     E('div',{},'🌐 اسم الغرفة: ',E('b',{style:'font-size:1.3rem',textContent:r.code}),' ',E('button',{textContent:'نسخ',onclick:()=>{try{navigator.clipboard.writeText(r.code)}catch(e){}}})),
-    r.host?E('div',{className:'note',textContent:'🔑 كلمة السر: '+r.pw}):'',
-    E('div',{className:'note',textContent:'اللاعبين ('+r.players.length+'):'}),
+    r.host?E('div',{className:'note',textContent:r.pw?'🔑 كلمة السر: '+r.pw:'🔓 الغرفة مفتوحة للكل بدون كلمة سر'}):'',
+    E('div',{className:'note',textContent:'اللاعبين ('+r.players.length+(r.max?'/'+r.max:'')+'):'}),
     ...r.players.map(p=>E('div',{className:'sum'},
       E('span',{textContent:p.n+(p.n===r.me?' (أنت)':'')+(p.r?' ✓':'')}),
       (r.host&&!r.started&&p.n!==r.me)?E('button',{textContent:'طرد',style:'width:auto;padding:2px 14px;background:#e5484d;color:#fff;border-color:#e5484d',onclick:ev=>{
@@ -950,7 +950,7 @@ function fillReg(){
     :`كل الطلبات: ${q.sex} ${q.color} ومجموع بين ${q.lo} و${q.hi}. سجّل ${S.reqs.length} إبل بمجاميع متنوعة ثم اضغط الزر تحت.`;
   renderReg();show('nd-regv');
 }
-function pushPlayers(){const r=S.room;setTimeout(regRoom,0);if(r.host&&r.cdEnd&&!r.started&&!(r.players.length>1&&r.players.every(p=>p.r)))hostCancel('انلغى العد لأن وضع اللاعبين تغيّر');toAll({t:'players',l:r.players.map(p=>({n:p.n,r:p.r}))});roomUI()}
+function pushPlayers(){const r=S.room;setTimeout(regRoom,0);if(r.host&&r.cdEnd&&!r.started&&!(r.players.length>1&&r.players.every(p=>p.r)))hostCancel('انلغى العد لأن وضع اللاعبين تغيّر');toAll({t:'players',mx:r.max,l:r.players.map(p=>({n:p.n,r:p.r}))});roomUI()}
 
 
 function warnHost(code,pw){
@@ -960,10 +960,10 @@ function warnHost(code,pw){
   const close=()=>{try{d.close()}catch(e){}d.remove()};
   d.append(
     E('h2',{textContent:'⚠️ تنبيه قبل لا تنشئ الغرفة',style:'margin-top:0;color:#e5484d'}),
-    E('p',{textContent:'لازم تعطي أصحابك كلمة السر قبل لا تنشئ الغرفة، لأنك لو طلعت من الصفحة مباشرة تنحذف الغرفة من عند أصحابك.'}),
-    E('div',{className:'camel'},'اسم الغرفة: ',E('b',{textContent:code}),E('br'),'كلمة السر: ',E('b',{style:'font-size:1.2rem',textContent:pw}),' ',E('button',{textContent:'نسخ',onclick:ev=>{try{navigator.clipboard.writeText(pw);ev.currentTarget.textContent='تم ✓'}catch(e){}}})),
+    E('p',{textContent:pw?'لازم تعطي أصحابك كلمة السر قبل لا تنشئ الغرفة، لأنك لو طلعت من الصفحة مباشرة تنحذف الغرفة من عند أصحابك.':'الغرفة مفتوحة للكل، أي أحد يشوفها في «الغرف المتاحة» يقدر يدخل بدون كلمة سر. وإذا طلعت من الصفحة مباشرة تنحذف الغرفة.'}),
+    E('div',{className:'camel'},'اسم الغرفة: ',E('b',{textContent:code}),E('br'),...(pw?['كلمة السر: ',E('b',{style:'font-size:1.2rem',textContent:pw}),' ',E('button',{textContent:'نسخ',onclick:ev=>{try{navigator.clipboard.writeText(pw);ev.currentTarget.textContent='تم ✓'}catch(e){}}})]:['🔓 بدون كلمة سر (مفتوحة للكل)'])),
     E('p',{className:'note',textContent:'أصحابك يلقون الغرفة في «الغرف المتاحة». وإذا ما عرفوا شلون يدخلون، خلهم يروحون لتبويب «الشرح».'}),
-    E('button',{className:'big',textContent:'أعطيتهم كلمة السر، أنشئ الغرفة',onclick:()=>{close();mkHost(true)}}),
+    E('button',{className:'big',textContent:pw?'أعطيتهم كلمة السر، أنشئ الغرفة':'أنشئ الغرفة المفتوحة',onclick:()=>{close();mkHost(true)}}),
     E('button',{textContent:'رجوع',style:'margin-top:8px',onclick:close}));
   d.addEventListener('cancel',()=>d.remove());
   document.body.append(d);
@@ -976,13 +976,15 @@ function mkHost(ok){
   c.win=Math.max(1,+g('nd-win').value||1);
   const code=roomIn();
   if(rname(code).length<2)return rmsg('اكتب اسم للغرفة (حرفين على الأقل) عشان أصدقائك يدخلون به.',1);
-  const pw=pwN(g('nd-pw').value);
-  if(!pwOK(pw))return rmsg('كلمة السر لازم تكون ٤ حروف أو أرقام بالضبط.',1);
+  const usePw=g('nd-mode-pw').checked,pw=usePw?pwN(g('nd-pw').value):'';
+  const mx=Math.round(+g('nd-max').value);
+  if(!(mx>=2&&mx<=500))return rmsg('عدد المشاركين لازم يكون من ٢ إلى ٥٠٠ (يشمل المضيف).',1);
+  if(usePw&&!pwOK(pw))return rmsg('اكتب كلمة سر من ٤ حروف أو أرقام بالضبط، أو اختر «بدون كلمة سر».',1);
   if(ok!==true)return warnHost(code,pw);
   try{const o={};for(const i of ids)o[i]=g(i).value;localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}
   S.cfg=c;S.reqs=makeReqs(c,elig);
   const me=nick(),peer=new Peer(RP+rid(code),PO);
-  const r=S.room={host:true,code,peer,me,players:[{n:me,r:true}],picks:{},banned:[],pw};
+  const r=S.room={host:true,code,peer,me,players:[{n:me,r:true}],picks:{},banned:[],pw,max:mx};
   rmsg('جاري إنشاء الغرفة…');
   peer.on('error',e=>{
     if(r.open||S.room!==r)return;
@@ -996,13 +998,13 @@ function mkHost(ok){
     cn.on('data',m=>{
       if(S.room!==r||!m)return;
       if(m.t==='hello'){
-        if(pwN(m.pw)!==r.pw)return cn.send({t:'full',w:'pw'});
+        if(r.pw&&pwN(m.pw)!==r.pw)return cn.send({t:'full',w:'pw'});
         const base0=String(m.n||'لاعب').slice(0,14);
         r.banned=r.banned.filter(b=>b.until>Date.now());
         const bn=r.banned.find(b=>(m.id&&b.id===m.id)||b.n===base0);
         if(bn)return cn.send({t:'full',w:'ban',s:Math.max(1,Math.ceil((bn.until-Date.now())/60000))});
         if(r.started)return cn.send({t:'full',w:'late'});
-        if(r.players.length>=6)return cn.send({t:'full',w:'full'});
+        if(r.players.length>=r.max)return cn.send({t:'full',w:'full'});
         let n=String(m.n||'لاعب').slice(0,14),k=2;const base=n;
         while(r.players.some(p=>p.n===n))n=base+k++;
         r.players.push({n,r:false,conn:cn,id:String(m.id||'').slice(0,40),base});
@@ -1068,7 +1070,7 @@ function onMsg(m,r,timer){
         if(c.src)pt.push(c.src);
         return roomLeave('ما عندك نياق تناسب شروط هذي الغرفة'+(pt.length?' ('+pt.join('، ')+')':'')+'. خل المضيف يوسّع الشروط (الجنس واللون «أي» ومجموع أدنى وأعلى يشمل نياقك) أو يختار نمط «محدود».')}
       rmsg('');fillReg();break}
-    case 'players':r.players=m.l;roomUI();break;
+    case 'players':r.players=m.l;if(m.mx)r.max=m.mx;roomUI();break;
     case 'cd':if(!r.started)cdStart(r);break;
     case 'cdx':if(r.cdEnd){cdStop(r,true);showToast(String(m.m||'انلغى العد').slice(0,60))}break;
     case 'start':cdStop(r);oStart(m.calls);break;
@@ -1175,7 +1177,7 @@ const HUB=RP+'hub1',LB={rooms:new Map(),subs:new Set()};
 let hubPeer=null,hubConn=null,myReg=null,lobbyPeer=null,lobbyConn=null,lobbyT=0,lobbyTm=0,lobbyL=[];
 const pwN=v=>String(v||'').normalize('NFKC').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim().toLowerCase();
 const pwOK=v=>/^[\p{L}\p{N}]{4}$/u.test(v);
-const cleanReg=r=>({id:String(r.id||'').slice(0,40),n:String(r.n||'').slice(0,30),pl:(Array.isArray(r.pl)?r.pl:[]).slice(0,6).map(x=>String(x).slice(0,14)),st:r.st?1:0});
+const cleanReg=r=>({id:String(r.id||'').slice(0,40),n:String(r.n||'').slice(0,30),pl:(Array.isArray(r.pl)?r.pl:[]).slice(0,6).map(x=>String(x).slice(0,14)),st:r.st?1:0,lk:r.lk?1:0,c:Math.max(0,Math.min(500,+r.c||0)),mx:Math.max(2,Math.min(500,+r.mx||6))});
 const hubPush=()=>{const l=[...LB.rooms.values()];LB.subs.forEach(c=>{try{if(c.open)c.send({t:'list',l})}catch(e){}})};
 function claimHub(){
   if(hubPeer&&!hubPeer.destroyed)return;
@@ -1206,7 +1208,7 @@ function linkHub(){
 }
 function regRoom(){
   const r=S.room;if(!r||!r.host||!r.open)return;
-  myReg={id:rid(r.code),n:r.code,pl:r.players.map(p=>p.n),st:r.started?1:0};
+  myReg={id:rid(r.code),n:r.code,pl:r.players.map(p=>p.n),st:r.started?1:0,lk:r.pw?1:0,c:r.players.length,mx:r.max};
   if(hubPeer&&hubPeer.isHub){LB.rooms.set(myReg.id,{...myReg});hubPush();return}
   if(hubConn&&hubConn.open){try{hubConn.send({t:'reg',r:myReg})}catch(e){}return}
   linkHub();
@@ -1219,9 +1221,9 @@ function hubDown(){
 function drawLobby(){
   const b=g('nd-lobby');if(!b)return;
   b.replaceChildren(...(lobbyL.length?lobbyL.map(x=>E('div',{className:'camel'},
-    E('b',{textContent:'🌐 '+x.n}),
-    E('div',{className:'note',textContent:'اللاعبين ('+x.pl.length+'/6): '+x.pl.join('، ')+(x.st?' · بدأت اللعبة':'')}),
-    E('button',{textContent:x.st?'بدأت اللعبة':'ادخل',disabled:!!x.st||x.pl.length>=6,onclick:()=>askPw(x.n)}))):
+    E('b',{textContent:x.n}),' ',E('b',{style:'color:'+(x.lk?'#e5484d':'#2ecc71'),textContent:x.lk?'🔒 كلمة سر':'🔓 مفتوحة'}),
+    E('div',{className:'note',textContent:'اللاعبين ('+x.c+'/'+x.mx+'): '+x.pl.join('، ')+(x.c>x.pl.length?' …':'')+(x.st?' · بدأت اللعبة':'')}),
+    E('button',{textContent:x.st?'بدأت اللعبة':x.c>=x.mx?'الغرفة ممتلئة':'ادخل',disabled:!!x.st||x.c>=x.mx,onclick:()=>x.lk?askPw(x.n):joinRoom(x.n,'')}))):
     [E('div',{className:'note',textContent:'ما فيه غرف مفتوحة الحين. أنشئ غرفة وأصحابك بيشوفونها هنا.'})]));
 }
 function lobbyPoll(){
@@ -1254,12 +1256,24 @@ function askPw(name){
 
 /* واجهة الدخول للغرف */
 (()=>{
-  const nameIn=E('input',{id:'nd-nick',placeholder:'اسمك',autocomplete:'off'}),codeIn=E('input',{id:'nd-code',placeholder:'مثال: ديوانية الشباب',autocomplete:'off',maxLength:30}),pwIn=E('input',{id:'nd-pw',placeholder:'٤ حروف أو أرقام',autocomplete:'off',maxLength:8});
+  const nameIn=E('input',{id:'nd-nick',placeholder:'اسمك',autocomplete:'off'}),codeIn=E('input',{id:'nd-code',placeholder:'مثال: ديوانية الشباب',autocomplete:'off',maxLength:30}),pwIn=E('input',{id:'nd-pw',placeholder:'اكتب كلمة السر (٤ حروف أو أرقام)',autocomplete:'off',maxLength:8});
+  const rcss='appearance:none;-webkit-appearance:none;width:16px;height:16px;min-width:16px;padding:0;margin:0;border-radius:50%;border:2px solid var(--gold);background:transparent;cursor:pointer;flex:none;';
+  const paint=r=>{r.style.cssText=rcss+(r.checked?'background:radial-gradient(circle,var(--gold) 0 45%,transparent 50%);':'')};
+  const rOpen=E('input',{type:'radio',name:'nd-mode',id:'nd-mode-open',checked:true}),rPw=E('input',{type:'radio',name:'nd-mode',id:'nd-mode-pw'});
+  const maxIn=E('input',{id:'nd-max',type:'number',min:2,max:500,value:6,inputMode:'numeric'});
+  const pwWrap=L('كلمة السر',pwIn);pwWrap.style.display='none';
+  const sync=()=>{paint(rOpen);paint(rPw);pwWrap.style.display=rPw.checked?'':'none';if(rPw.checked)setTimeout(()=>pwIn.focus(),30)};
+  rOpen.onchange=sync;rPw.onchange=sync;paint(rOpen);paint(rPw);
+  const pwBox=E('div',{style:'grid-column:1/-1'},
+    E('div',{style:'display:flex;gap:18px;flex-wrap:wrap;margin:6px 0'},
+      E('label',{style:'display:flex;align-items:center;gap:6px;cursor:pointer;width:auto'},rOpen,'🔓 بدون كلمة سر'),
+      E('label',{style:'display:flex;align-items:center;gap:6px;cursor:pointer;width:auto'},rPw,'🔒 بكلمة سر')),
+    pwWrap);
   try{nameIn.value=localStorage.getItem('mzn_nick')||''}catch(e){}
   g('nd-setup').append(E('div',{className:'camel',style:'margin-top:14px'},
     E('h2',{textContent:'🌐 العب مع أصدقائك (غرفة)'}),
-    E('p',{className:'note',textContent:'المضيف يحدد الشروط فوق، ويكتب اسم للغرفة وكلمة سر (٤ حروف أو أرقام)، ويضغط «أنشئ غرفة». واللي يبي يدخل يختار الغرفة من «الغرف المتاحة» تحت ويكتب كلمة السر. الأفضل المضيف يحدد أدنى وأعلى مجموع عشان تناسب نياق الكل. الذكاء الاصطناعي ما يدخل في الغرف.'}),
-    E('div',{className:'g'},L('اسمك',nameIn),L('اسم الغرفة (للمضيف)',codeIn),L('كلمة السر (للمضيف)',pwIn)),
+    E('p',{className:'note',textContent:'المضيف يحدد الشروط فوق، ويكتب اسم للغرفة وكلمة سر (٤ حروف أو أرقام)، أو يختار «بدون كلمة سر» وتصير الغرفة مفتوحة للكل، ويضغط «أنشئ غرفة». واللي يبي يدخل يختار الغرفة من «الغرف المتاحة» تحت، ويكتب كلمة السر إذا الغرفة عليها قفل 🔒. الأفضل المضيف يحدد أدنى وأعلى مجموع عشان تناسب نياق الكل. الذكاء الاصطناعي ما يدخل في الغرف.'}),
+    E('div',{className:'g'},L('اسمك',nameIn),L('اسم الغرفة (للمضيف)',codeIn),L('أقصى عدد للاعبين (٢ إلى ٥٠٠، يشمل المضيف)',maxIn),pwBox),
     E('button',{className:'big',textContent:'أنشئ غرفة بالشروط اللي فوق',onclick:()=>mkHost()}),
     E('h2',{textContent:'🚪 الغرف المتاحة',style:'margin-top:16px'}),
     E('div',{id:'nd-lobby'}),
@@ -1273,9 +1287,20 @@ function askPw(name){
 </script>
 <script>
 (()=>{const V='3.1';
-  try{if(localStorage.getItem('seenVersion')===V)return}catch(e){}
-  const n=document.getElementById('news');if(!n.showModal)return;
-  n.addEventListener('close',()=>{try{localStorage.setItem('seenVersion',V)}catch(e){}});
+  const tip=()=>{
+    if(document.getElementById('mz-browser'))return;
+    const d=document.createElement('dialog');d.id='mz-browser';
+    d.style.cssText='max-width:330px;border-radius:16px;border:1px solid #888;background:#141414;color:#fff;text-align:center;direction:rtl;padding:18px';
+    d.innerHTML='<h2 style="margin-top:0">🌐 لتجربة أفضل</h2><p>حط رابط الموقع في قوقل كروم أو سفاري لضمان تجربة أفضل، خصوصاً في الغرف أونلاين.</p>';
+    const b=document.createElement('button');b.className='big';b.textContent='تمام';
+    const close=()=>{try{d.close()}catch(e){}d.remove()};
+    b.onclick=close;d.append(b);d.addEventListener('cancel',()=>d.remove());
+    document.body.append(d);if(d.showModal)d.showModal();else d.setAttribute('open','');
+  };
+  let seen=false;try{seen=localStorage.getItem('seenVersion')===V}catch(e){}
+  const n=document.getElementById('news');
+  if(seen||!n||!n.showModal){setTimeout(tip,5000);return}
+  n.addEventListener('close',()=>{try{localStorage.setItem('seenVersion',V)}catch(e){}setTimeout(tip,5000)});
   n.showModal();
 })();
 </script>
