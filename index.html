@@ -69,7 +69,7 @@ details.ex>.exb{padding:0 12px 12px}
 <details class="ex"><summary>⚖️ كيف تنحسب النتيجة</summary><div class="exb"><div class="step"><h2>فرق كل نداء</h2><p>فرق المجموع + فرق التباعد بين ناقتك والطلب.</p><p class="eg"><b>مثال:</b> طلب مجموعه 2000 وتباعده 3، وناقتك مجموعها 2010 وتباعدها 4. الفرق = 10 + 1 = 11.</p></div>
 <div class="step"><h2>النتيجة النهائية</h2><p>الفروق تنجمع على كل النداءات، والأقل يفوز. كلما كبر الفرق صار ترتيبك أسوأ. وإذا تساووا بالمجموع يتقدم اللي فاز بنداءات أكثر.</p></div>
 <div class="step"><h2>الوقت</h2><p>الوقت يفرق داخل النداء الواحد بس: إذا تساووا في الفرق يتقدم اللي حجز الناقة أول. وما له أي دخل في النتيجة النهائية.</p></div>
-<div class="step"><h2>الغرفة (أونلاين)</h2><p>حدد الشروط واضغط «أنشئ غرفة» وأرسل الكود لأصدقائك. كل واحد يلصق نياقه، يدخل الكود، يسجّل نياقه ويضغط «أنا جاهز»، والمضيف يبدأ للجميع. الطلبات تنزل لكل الأجهزة بنفس اللحظة.</p></div><div class="step"><h2>العقوبة</h2><p>النداء اللي ما حجزت له ناقة أو انتهى وقته يضيف ١٠٠ على مجموعك.</p></div>
+<div class="step"><h2>الغرفة (أونلاين)</h2><p>حدد الشروط واضغط «أنشئ غرفة» واكتب اسم للغرفة وأرسله لأصدقائك. كل واحد يلصق نياقه، يكتب نفس اسم الغرفة، يسجّل نياقه ويضغط «أنا جاهز»، والمضيف يبدأ للجميع. الطلبات تنزل لكل الأجهزة بنفس اللحظة.</p></div><div class="step"><h2>العقوبة</h2><p>النداء اللي ما حجزت له ناقة أو انتهى وقته يضيف ١٠٠ على مجموعك.</p></div>
 <div class="step"><h2>المراكز</h2><p>ما تنكشف المراكز أثناء اللعب، تطلع في النهاية مع تفاصيل كل نداء.</p></div></div></details>
 <details class="ex"><summary>🤖 الذكاء الاصطناعي والصعوبة</summary><div class="exb"><p>الصعوبة تحدد سرعة المنافسين ودقتهم، وتقدر تغيّرها عشان تتدرب على السرعة.</p>
 <div class="step"><p><b>سهل:</b> يحجز بعد ٦–١٠ ثواني تقريباً، وفرقه من ٣ إلى ٨.</p><p><b>متوسط:</b> ٤–٦٫٥ ثواني، وفرقه من ١ إلى ٤.</p><p><b>صعب:</b> ٢–٤ ثواني، وفرقه من ٠ إلى ٢.</p><p><b>خارق:</b> ١–٢ ثواني، وفرقه من ٠ إلى ١.</p></div>
@@ -547,7 +547,7 @@ g('shin').addEventListener('paste',e=>{
 <dialog id="news" style="max-height:80vh;overflow:auto;max-width:320px;border-radius:16px;border:1px solid #888;background:#141414;color:#fff;text-align:center;direction:rtl">
 <form method="dialog" style="text-align:left;margin:0"><button style="padding:6px 16px;font-size:.9em;background:#e5484d;color:#fff;border:1px solid #e5484d;border-radius:8px">تخطي</button></form>
 <h2 style="margin-top:4px">🐪 أبشروا بالجديد!</h2>
-<p>🌐 جديد: غرف أونلاين في بطولة النداء! أنشئ غرفة وشارك الكود مع أصدقائك وتنافسوا من أجهزة مختلفة</p>
+<p>🌐 جديد: غرف أونلاين في بطولة النداء! أنشئ غرفة بأي اسم وشاركه مع أصدقائك وتنافسوا من أجهزة مختلفة</p>
 <p>📣 جديد: «بطولة النداء»! اختر محدود أو مفتوح، حط الشروط (العمر والجنس واللون والنوع والتباعد) وحدد عدد الطلبات، ونافس ذكاء اصطناعي بصعوبة تختارها</p>
 <p>📥 انسخ بطاقاتك من «بطولة انتظار» والصقها في «بطولة النداء»، وتنضاف نياقك كلها</p>
 <p>🎲 الطلبات تنزل عشوائي، وتسجّل ناقة لكل طلب بالضبط</p>
@@ -824,7 +824,11 @@ g('nd-back').onclick=()=>{if(S.room)return roomLeave();info();show('nd-setup')};
 g('t4').addEventListener('click',()=>{if(!g('nd-setup').hidden)info()});
 
 /* ---------- غرفة أونلاين (PeerJS) ---------- */
-const CH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',RP='mzn-';
+const RP='mzn-';
+const rname=v=>String(v||'').normalize('NFKC').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim().toLowerCase();
+const h53=(s,seed)=>{let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return 4294967296*(2097151&h2)+(h1>>>0)};
+const rid=n=>{const k=rname(n);return h53(k,0).toString(36)+h53(k,7).toString(36)};
+const roomIn=()=>g('nd-code').value.replace(/\s+/g,' ').trim().slice(0,30);
 const rb=E('div',{className:'camel'});rb.hidden=true;g('nd-regv').prepend(rb);
 const rmsg=(t,bad)=>{const m=g('nd-rmsg');m.textContent=t||'';m.className=bad?'note res err':'note'};
 const nick=()=>{const v=g('nd-nick').value.trim().slice(0,14)||'لاعب';try{localStorage.setItem('mzn_nick',v)}catch(e){}return v};
@@ -846,13 +850,13 @@ function roomUI(){
   const r=S.room;if(!r)return;
   rb.hidden=false;g('nd-regen').hidden=true;
   rb.replaceChildren(
-    E('div',{},'🌐 كود الغرفة: ',E('b',{style:'font-size:1.4rem;letter-spacing:3px',textContent:r.code}),' ',E('button',{textContent:'نسخ',onclick:()=>{try{navigator.clipboard.writeText(r.code)}catch(e){}}})),
+    E('div',{},'🌐 اسم الغرفة: ',E('b',{style:'font-size:1.3rem',textContent:r.code}),' ',E('button',{textContent:'نسخ',onclick:()=>{try{navigator.clipboard.writeText(r.code)}catch(e){}}})),
     E('div',{className:'note',textContent:'اللاعبين: '+r.players.map(p=>p.n+(p.r?' ✓':'')).join('، ')}));
   const b=g('nd-start');
   if(r.host){
     const all=r.players.length>1&&r.players.every(p=>p.r);
     b.textContent='ابدأ للجميع';b.disabled=!!S.bad||!all||r.started;
-    g('nd-startnote').textContent=r.players.length<2?'ننتظر دخول لاعب ثاني بالكود.':all?'':'ننتظر باقي اللاعبين يسجلون ويضغطون «أنا جاهز».';
+    g('nd-startnote').textContent=r.players.length<2?'ننتظر دخول لاعب ثاني باسم الغرفة.':all?'':'ننتظر باقي اللاعبين يسجلون ويضغطون «أنا جاهز».';
   }else{
     b.textContent=r.sent?'تم ✓ ننتظر المضيف يبدأ':'أنا جاهز';b.disabled=!!S.bad||!!r.sent;
   }
@@ -871,15 +875,16 @@ function mkHost(){
   const c=cfg(),elig=eligible(c);
   if(!elig.length){info();return rmsg('ما عندك نياق تناسب الشروط. وسّعها أو الصق نياقك أول.',1)}
   c.win=Math.max(1,+g('nd-win').value||1);
-  const code=Array.from({length:4},()=>PK([...CH])).join('');
+  const code=roomIn();
+  if(rname(code).length<2)return rmsg('اكتب اسم للغرفة (حرفين على الأقل) عشان أصدقائك يدخلون به.',1);
   try{const o={};for(const i of ids)o[i]=g(i).value;localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}
   S.cfg=c;S.reqs=makeReqs(c,elig);
-  const me=nick(),peer=new Peer(RP+code,PO);
+  const me=nick(),peer=new Peer(RP+rid(code),PO);
   const r=S.room={host:true,code,peer,me,players:[{n:me,r:true}],picks:{}};
   rmsg('جاري إنشاء الغرفة…');
   peer.on('error',e=>{
     if(r.open||S.room!==r)return;
-    if(e.type==='unavailable-id'){roomLeave();mkHost()}
+    if(e.type==='unavailable-id'){RT=0;roomLeave('فيه غرفة شغالة بنفس الاسم. اختر اسم ثاني للغرفة.')}
     else if(NETERR.includes(e.type)&&RT<2){RT++;rmsg('تعذّر الاتصال، نعيد المحاولة… ('+RT+'/2)');roomLeave();setTimeout(()=>{if(!S.room)mkHost()},1500*RT)}
     else{RT=0;roomLeave('تعذّر إنشاء الغرفة ('+e.type+').'+(NETERR.includes(e.type)?netHint():' جرّب مرة ثانية.'))}
   });
@@ -915,17 +920,17 @@ document.addEventListener('visibilitychange',()=>{
 });
 function joinRoom(){
   if(!hasPeer())return;
-  const code=g('nd-code').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
-  if(code.length!==4)return rmsg('اكتب كود الغرفة (٤ خانات).',1);
+  const code=roomIn();
+  if(rname(code).length<2)return rmsg('اكتب اسم الغرفة اللي أنشأها المضيف.',1);
   if(!MY.length)return rmsg('الصق نياقك من الأعلى أول.',1);
   const me=nick(),peer=new Peer(undefined,PO);
   const r=S.room={host:false,code,peer,me,players:[]};
   rmsg('جاري الاتصال بالغرفة…');
   const fail=t=>{if(S.room===r&&!r.over)roomLeave(t)};
-  const timer=setTimeout(()=>{if(!r.joined)fail('ما لقيت الغرفة. تأكد من الكود، وتأكد إن المضيف فاتح الصفحة وما طلع منها.')},15000);
+  const timer=setTimeout(()=>{if(!r.joined)fail('ما لقيت غرفة بهذا الاسم. تأكد من الاسم، وتأكد إن المضيف فاتح الصفحة وما طلع منها.')},15000);
   r.tries=0;
   const go=()=>{
-    const cn=r.conn=peer.connect(RP+code,{reliable:true});
+    const cn=r.conn=peer.connect(RP+rid(code),{reliable:true});
     cn.on('open',()=>cn.send({t:'hello',n:me}));
     cn.on('data',m=>onMsg(m,r,timer));
     cn.on('close',()=>{if(r.joined)fail('انقطع الاتصال بالغرفة.')});
@@ -933,7 +938,7 @@ function joinRoom(){
   peer.on('error',e=>{
     if(r.joined)return;
     if(e.type==='peer-unavailable'&&r.tries<3){r.tries++;rmsg('ندور على الغرفة… ('+r.tries+'/3)');setTimeout(()=>{if(S.room===r&&!r.joined)go()},2500);return}
-    fail(e.type==='peer-unavailable'?'ما لقيت الغرفة. تأكد من الكود، وتأكد إن المضيف فاتح الصفحة وما طلع منها.':'تعذّر الاتصال ('+e.type+').'+(NETERR.includes(e.type)?netHint():''));
+    fail(e.type==='peer-unavailable'?'ما لقيت غرفة بهذا الاسم. تأكد من الاسم، وتأكد إن المضيف فاتح الصفحة وما طلع منها.':'تعذّر الاتصال ('+e.type+').'+(NETERR.includes(e.type)?netHint():''));
   });
   peer.on('open',go);
 }
@@ -945,7 +950,12 @@ function onMsg(m,r,timer){
       clearTimeout(timer);r.joined=1;r.me=m.me;S.cfg=m.cfg;S.reqs=m.reqs;
       S.elig=eligible(S.cfg);
       if(S.cfg.mode==='open'){const q=S.reqs[0];S.elig=S.elig.filter(x=>(!x.color||x.color===q.color)&&x.sex===q.sex&&points(x)>=q.lo&&points(x)<=q.hi)}
-      if(!S.elig.length)return roomLeave('ما عندك نياق تناسب شروط هذي الغرفة.');
+      if(!S.elig.length){
+        const c=S.cfg,q=S.reqs[0],pt=[];
+        if(c.mode==='open'){pt.push(q.sex+(q.color?' '+q.color:''),'مجموع '+q.lo+' – '+q.hi)}
+        else{if(c.sex!=='both')pt.push(c.sex);if(c.col)pt.push(c.col);if(c.lo!==null||c.hi!==null)pt.push('مجموع '+(c.lo??'…')+' – '+(c.hi??'…'))}
+        if(c.src)pt.push(c.src);
+        return roomLeave('ما عندك نياق تناسب شروط هذي الغرفة'+(pt.length?' ('+pt.join('، ')+')':'')+'. خل المضيف يوسّع الشروط (الجنس واللون «أي» ومجموع أدنى وأعلى يشمل نياقك) أو يختار نمط «محدود».')}
       rmsg('');fillReg();break}
     case 'players':r.players=m.l;roomUI();break;
     case 'start':oStart(m.calls);break;
@@ -1036,14 +1046,14 @@ function oEnd(){
 
 /* واجهة الدخول للغرف */
 (()=>{
-  const nameIn=E('input',{id:'nd-nick',placeholder:'اسمك',autocomplete:'off'}),codeIn=E('input',{id:'nd-code',placeholder:'مثال: K7X2',autocomplete:'off',autocapitalize:'characters'});
+  const nameIn=E('input',{id:'nd-nick',placeholder:'اسمك',autocomplete:'off'}),codeIn=E('input',{id:'nd-code',placeholder:'مثال: ديوانية الشباب',autocomplete:'off',maxLength:30});
   try{nameIn.value=localStorage.getItem('mzn_nick')||''}catch(e){}
   g('nd-setup').append(E('div',{className:'camel',style:'margin-top:14px'},
     E('h2',{textContent:'🌐 العب مع أصدقائك (غرفة)'}),
-    E('p',{className:'note',textContent:'المضيف يحدد الشروط فوق ويضغط «أنشئ غرفة» ويرسل الكود لأصدقائه، وكل واحد يدخل من جهازه وبنياقه. الأفضل المضيف يحدد أدنى وأعلى مجموع عشان تناسب نياق الكل. الذكاء الاصطناعي ما يدخل في الغرف.'}),
-    E('div',{className:'g'},L('اسمك',nameIn),L('كود الغرفة (للدخول)',codeIn)),
-    E('button',{className:'big',textContent:'أنشئ غرفة بالشروط اللي فوق',onclick:mkHost}),
-    E('button',{textContent:'ادخل غرفة بالكود',style:'margin-top:8px',onclick:joinRoom}),
+    E('p',{className:'note',textContent:'المضيف يحدد الشروط فوق ويضغط «أنشئ غرفة» ويكتب اسم للغرفة ويرسله لأصدقائه، وكل واحد يكتب نفس الاسم ويدخل من جهازه وبنياقه. الأفضل المضيف يحدد أدنى وأعلى مجموع عشان تناسب نياق الكل. الذكاء الاصطناعي ما يدخل في الغرف.'}),
+    E('div',{className:'g'},L('اسمك',nameIn),L('اسم الغرفة',codeIn)),
+    E('button',{className:'big',textContent:'أنشئ غرفة بهذا الاسم وبالشروط اللي فوق',onclick:mkHost}),
+    E('button',{textContent:'ادخل غرفة بالاسم',style:'margin-top:8px',onclick:joinRoom}),
     E('p',{id:'nd-rmsg',className:'note',role:'status'})));
 })();
 
