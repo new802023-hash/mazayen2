@@ -69,7 +69,7 @@ details.ex>.exb{padding:0 12px 12px}
 <details class="ex"><summary>⚖️ كيف تنحسب النتيجة</summary><div class="exb"><div class="step"><h2>فرق كل نداء</h2><p>فرق المجموع + فرق التباعد بين ناقتك والطلب.</p><p class="eg"><b>مثال:</b> طلب مجموعه 2000 وتباعده 3، وناقتك مجموعها 2010 وتباعدها 4. الفرق = 10 + 1 = 11.</p></div>
 <div class="step"><h2>النتيجة النهائية</h2><p>الفروق تنجمع على كل النداءات، والأقل يفوز. كلما كبر الفرق صار ترتيبك أسوأ. وإذا تساووا بالمجموع يتقدم اللي فاز بنداءات أكثر.</p></div>
 <div class="step"><h2>الوقت</h2><p>الوقت يفرق داخل النداء الواحد بس: إذا تساووا في الفرق يتقدم اللي حجز الناقة أول. وما له أي دخل في النتيجة النهائية.</p></div>
-<div class="step"><h2>العقوبة</h2><p>النداء اللي ما حجزت له ناقة أو انتهى وقته يضيف ١٠٠ على مجموعك.</p></div>
+<div class="step"><h2>الغرفة (أونلاين)</h2><p>حدد الشروط واضغط «أنشئ غرفة» وأرسل الكود لأصدقائك. كل واحد يلصق نياقه، يدخل الكود، يسجّل نياقه ويضغط «أنا جاهز»، والمضيف يبدأ للجميع. الطلبات تنزل لكل الأجهزة بنفس اللحظة.</p></div><div class="step"><h2>العقوبة</h2><p>النداء اللي ما حجزت له ناقة أو انتهى وقته يضيف ١٠٠ على مجموعك.</p></div>
 <div class="step"><h2>المراكز</h2><p>ما تنكشف المراكز أثناء اللعب، تطلع في النهاية مع تفاصيل كل نداء.</p></div></div></details>
 <details class="ex"><summary>🤖 الذكاء الاصطناعي والصعوبة</summary><div class="exb"><p>الصعوبة تحدد سرعة المنافسين ودقتهم، وتقدر تغيّرها عشان تتدرب على السرعة.</p>
 <div class="step"><p><b>سهل:</b> يحجز بعد ٦–١٠ ثواني تقريباً، وفرقه من ٣ إلى ٨.</p><p><b>متوسط:</b> ٤–٦٫٥ ثواني، وفرقه من ١ إلى ٤.</p><p><b>صعب:</b> ٢–٤ ثواني، وفرقه من ٠ إلى ٢.</p><p><b>خارق:</b> ١–٢ ثواني، وفرقه من ٠ إلى ١.</p></div>
@@ -174,6 +174,7 @@ details.ex>.exb{padding:0 12px 12px}
 </div>
 </main>
 <div id="zoom"><div><button id="zin">تكبير</button><button id="zout">تصغير</button><button id="zx">إغلاق</button></div><img alt="صورة البطاقة"></div>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 const $=i=>document.getElementById(i),K='mz1',imgs={};
 let list=[];try{list=JSON.parse(localStorage.getItem(K))||[]}catch(e){}
@@ -542,10 +543,11 @@ g('shin').addEventListener('paste',e=>{
   if(t.trim()){e.preventDefault();doImport(t)}
 });
 })()</script>
-<p style="text-align:center;opacity:.6;font-size:.85em">الإصدار 2.7 · آخر تحديث 15 ديسمبر 2026</p>
+<p style="text-align:center;opacity:.6;font-size:.85em">الإصدار 2.8 · آخر تحديث 15 ديسمبر 2026</p>
 <dialog id="news" style="max-height:80vh;overflow:auto;max-width:320px;border-radius:16px;border:1px solid #888;background:#141414;color:#fff;text-align:center;direction:rtl">
 <form method="dialog" style="text-align:left;margin:0"><button style="padding:6px 16px;font-size:.9em;background:#e5484d;color:#fff;border:1px solid #e5484d;border-radius:8px">تخطي</button></form>
 <h2 style="margin-top:4px">🐪 أبشروا بالجديد!</h2>
+<p>🌐 جديد: غرف أونلاين في بطولة النداء! أنشئ غرفة وشارك الكود مع أصدقائك وتنافسوا من أجهزة مختلفة</p>
 <p>📣 جديد: «بطولة النداء»! اختر محدود أو مفتوح، حط الشروط (العمر والجنس واللون والنوع والتباعد) وحدد عدد الطلبات، ونافس ذكاء اصطناعي بصعوبة تختارها</p>
 <p>📥 انسخ بطاقاتك من «بطولة انتظار» والصقها في «بطولة النداء»، وتنضاف نياقك كلها</p>
 <p>🎲 الطلبات تنزل عشوائي، وتسجّل ناقة لكل طلب بالضبط</p>
@@ -697,8 +699,9 @@ function renderReg(){
   });
   const blocked=S.reqs.some((q,i)=>!S.reg[i]&&cand(q).some(x=>!used.has(x.id)));
   g('nd-start').textContent=`ابدأ النداء (${ok} من ${S.reqs.length} مسجّلة)`;
-  g('nd-start').disabled=!ok||blocked;
+  g('nd-start').disabled=S.bad=!ok||blocked;
   g('nd-startnote').textContent=!ok?'سجّل ناقة وحدة على الأقل.':blocked?'سجّل ناقة لكل طلب، عدد الإبل لازم يساوي عدد الطلبات بالضبط.':(ok<S.reqs.length?'الطلبات الباقية بدون ناقة، وتنحسب عليك عقوبة.':'');
+  if(S.room)roomUI();
 }
 function autoReg(){
   const used=new Set();
@@ -733,13 +736,13 @@ function nextCall(){
   clearInterval(S.tm);
   if(S.i>=S.calls.length)return endGame();
   const call=S.calls[S.i],secs=S.cfg.secs;
-  S.rv=S.rivals.map(r=>({...r,res:rivalRes(r)}));S.done=false;S.fin=false;
+  S.rv=S.room?others().map(n=>({name:n,res:{t:1e9}})):S.rivals.map(r=>({...r,res:rivalRes(r)}));S.done=false;S.fin=false;
   const box=g('nd-play');box.replaceChildren();
   const bar=E('div',{style:'height:100%;width:100%;background:var(--main);transition:width .1s linear'}),tt=E('div',{className:'res',style:'font-size:1.3rem',textContent:secs+'ث'});
   const chips=S.rv.map(r=>E('span',{className:'sum',style:'flex:1;min-width:45%;border:1px solid var(--line);border-radius:8px;padding:4px 8px;margin:2px'},E('b',{textContent:r.name}),E('span',{textContent:'يفكر…'})));
   const sk=E('button',{textContent:'تخطي',onclick:()=>finish(null,(performance.now()-S.t0)/1000)});
   const poolBox=E('div',{className:'g'},...[...S.pool].sort((a,b)=>points(a)-points(b)).map(x=>E('button',{onclick:()=>pick(x),style:'height:auto;min-height:56px'},x.name,E('br'),E('small',{textContent:`مجموع ${points(x)} · تباعد ${gapOf(x)}`}))));
-  S.ui={pool:poolBox,sk};
+  S.ui={pool:poolBox,sk};S.chips=chips;
   box.append(
     E('div',{className:'res',textContent:`النداء ${S.i+1} من ${S.calls.length}`}),
     E('div',{className:'camel',style:'text-align:center'},
@@ -759,14 +762,14 @@ function nextCall(){
     if(!S.done&&e/secs>.7)bar.style.background='#e5484d';
     S.rv.forEach((r,k)=>{if(e>=r.res.t)chips[k].style.borderColor='var(--main)'});
     if(e>=secs&&!S.done)finish(null,secs);
-    if(S.done&&S.rv.every(r=>e>=r.res.t))conclude();
+    if(S.done&&!S.room&&S.rv.every(r=>e>=r.res.t))conclude();
   },100);
   if(!S.pool.length)setTimeout(()=>{if(!S.done)finish(null,secs)},600);
 }
 const pick=x=>{if(S.done)return;S.pool=S.pool.filter(p=>p!==x);finish(x,(performance.now()-S.t0)/1000)};
 const PEN=100;
 function finish(c,t){
-  if(S.done)return;S.done=true;S.you={c,t};
+  if(S.done)return;S.done=true;S.you={c,t};if(S.room)roomSend(c,t);
   const u=S.ui;if(u){u.sk.hidden=true;u.pool.replaceChildren(E('div',{className:'camel res',style:'text-align:center;grid-column:1/-1',textContent:c?`✓ حجزت ${c.name}. ننتظر المنافسين يخلصون…`:'انتهى وقتك. ننتظر المنافسين يخلصون…'}))}
 }
 function conclude(){
@@ -810,19 +813,233 @@ function endGame(){
     E('button',{textContent:'رجوع للإعدادات',style:'margin-top:8px',onclick:()=>{info();show('nd-setup')}}));
   show('nd-end');box.scrollIntoView({block:'start'});
 }
-function abort(){clearInterval(S.tm);S.done=true;if(!g('nd-setup').hidden)return;info();show('nd-setup')}
+function abort(){if(S.room)return;clearInterval(S.tm);S.done=true;if(!g('nd-setup').hidden)return;info();show('nd-setup')}
 
 buildSetup();renderMine();
 g('nd-paste').onclick=pasteIt;
 g('nd-clr').onclick=e=>{const b=e.target;if(b.dataset.ok){MY=[];saveMY();renderMine();info();b.textContent='مسح نياقي';delete b.dataset.ok}else{b.dataset.ok=1;b.textContent='اضغط مرة ثانية للتأكيد';setTimeout(()=>{delete b.dataset.ok;b.textContent='مسح نياقي'},3000)}};
-g('nd-auto').onclick=autoReg;g('nd-regen').onclick=toReg;g('nd-start').onclick=()=>{show('nd-play');startGame()};
-g('nd-back').onclick=()=>{info();show('nd-setup')};
+g('nd-auto').onclick=autoReg;g('nd-regen').onclick=toReg;g('nd-start').onclick=()=>{if(S.room)return roomGo();show('nd-play');startGame()};
+g('nd-back').onclick=()=>{if(S.room)return roomLeave();info();show('nd-setup')};
 ['t1','t2','t3'].forEach(t=>g(t).addEventListener('click',abort));
 g('t4').addEventListener('click',()=>{if(!g('nd-setup').hidden)info()});
+
+/* ---------- غرفة أونلاين (PeerJS) ---------- */
+const CH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',RP='mzn-';
+const rb=E('div',{className:'camel'});rb.hidden=true;g('nd-regv').prepend(rb);
+const rmsg=(t,bad)=>{const m=g('nd-rmsg');m.textContent=t||'';m.className=bad?'note res err':'note'};
+const nick=()=>{const v=g('nd-nick').value.trim().slice(0,14)||'لاعب';try{localStorage.setItem('mzn_nick',v)}catch(e){}return v};
+const toAll=m=>S.room.players.forEach(p=>{try{if(p.conn&&p.conn.open)p.conn.send(m)}catch(e){}});
+const others=()=>S.room.players.filter(p=>p.n!==S.room.me).map(p=>p.n);
+const cmp=(a,b)=>(b.valid-a.valid)||(a.valid?(a.diff-b.diff):0)||(a.t-b.t);
+const PO={config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'}]}};
+let RT=0;const NETERR=['server-error','network','socket-error','socket-closed'];
+const netHint=()=>/^https?:$/.test(location.protocol)?' تأكد من الإنترنت أو جرّب بيانات الجوال/واي فاي ثاني.':' افتح الصفحة من رابط الموقع (https) مو من معاينة الملف.';
+const hasPeer=()=>{if(typeof Peer==='undefined'){rmsg('تعذّر تحميل مكتبة الاتصال. تأكد من الإنترنت وحدّث الصفحة.',1);return false}return true};
+
+function roomLeave(t){
+  const r=S.room;if(r){clearTimeout(r.to);try{r.peer.destroy()}catch(e){}}
+  S.room=null;clearInterval(S.tm);rb.hidden=true;g('nd-regen').hidden=false;
+  g('nd-reg').style.pointerEvents='';g('nd-auto').disabled=false;
+  info();show('nd-setup');rmsg(t||'',!!t);
+}
+function roomUI(){
+  const r=S.room;if(!r)return;
+  rb.hidden=false;g('nd-regen').hidden=true;
+  rb.replaceChildren(
+    E('div',{},'🌐 كود الغرفة: ',E('b',{style:'font-size:1.4rem;letter-spacing:3px',textContent:r.code}),' ',E('button',{textContent:'نسخ',onclick:()=>{try{navigator.clipboard.writeText(r.code)}catch(e){}}})),
+    E('div',{className:'note',textContent:'اللاعبين: '+r.players.map(p=>p.n+(p.r?' ✓':'')).join('، ')}));
+  const b=g('nd-start');
+  if(r.host){
+    const all=r.players.length>1&&r.players.every(p=>p.r);
+    b.textContent='ابدأ للجميع';b.disabled=!!S.bad||!all||r.started;
+    g('nd-startnote').textContent=r.players.length<2?'ننتظر دخول لاعب ثاني بالكود.':all?'':'ننتظر باقي اللاعبين يسجلون ويضغطون «أنا جاهز».';
+  }else{
+    b.textContent=r.sent?'تم ✓ ننتظر المضيف يبدأ':'أنا جاهز';b.disabled=!!S.bad||!!r.sent;
+  }
+}
+function fillReg(){
+  const c=S.cfg,q=S.reqs[0];S.reg=S.reqs.map(()=>'');
+  g('nd-regnote').textContent=c.mode==='limited'
+    ?'سجّل لكل طلب ناقة (الفرق = المجموع + التباعد، والأقل يفوز). بعد ما تخلص اضغط الزر تحت.'
+    :`كل الطلبات: ${q.sex} ${q.color} ومجموع بين ${q.lo} و${q.hi}. سجّل ${S.reqs.length} إبل بمجاميع متنوعة ثم اضغط الزر تحت.`;
+  renderReg();show('nd-regv');
+}
+function pushPlayers(){const r=S.room;toAll({t:'players',l:r.players.map(p=>({n:p.n,r:p.r}))});roomUI()}
+
+function mkHost(){
+  if(!hasPeer())return;
+  const c=cfg(),elig=eligible(c);
+  if(!elig.length){info();return rmsg('ما عندك نياق تناسب الشروط. وسّعها أو الصق نياقك أول.',1)}
+  c.win=Math.max(1,+g('nd-win').value||1);
+  const code=Array.from({length:4},()=>PK([...CH])).join('');
+  try{const o={};for(const i of ids)o[i]=g(i).value;localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}
+  S.cfg=c;S.reqs=makeReqs(c,elig);
+  const me=nick(),peer=new Peer(RP+code,PO);
+  const r=S.room={host:true,code,peer,me,players:[{n:me,r:true}],picks:{}};
+  rmsg('جاري إنشاء الغرفة…');
+  peer.on('error',e=>{
+    if(r.open||S.room!==r)return;
+    if(e.type==='unavailable-id'){roomLeave();mkHost()}
+    else if(NETERR.includes(e.type)&&RT<2){RT++;rmsg('تعذّر الاتصال، نعيد المحاولة… ('+RT+'/2)');roomLeave();setTimeout(()=>{if(!S.room)mkHost()},1500*RT)}
+    else{RT=0;roomLeave('تعذّر إنشاء الغرفة ('+e.type+').'+(NETERR.includes(e.type)?netHint():' جرّب مرة ثانية.'))}
+  });
+  peer.on('open',()=>{r.open=1;RT=0;rmsg('');fillReg();roomUI()});
+  peer.on('connection',cn=>{
+    cn.on('data',m=>{
+      if(S.room!==r||!m)return;
+      if(m.t==='hello'){
+        if(r.started)return cn.send({t:'full',w:'late'});
+        if(r.players.length>=6)return cn.send({t:'full',w:'full'});
+        let n=String(m.n||'لاعب').slice(0,14),k=2;const base=n;
+        while(r.players.some(p=>p.n===n))n=base+k++;
+        r.players.push({n,r:false,conn:cn});
+        cn.send({t:'welcome',cfg:S.cfg,reqs:S.reqs,me:n});pushPlayers();
+      }else{
+        const p=r.players.find(x=>x.conn===cn);if(!p)return;
+        if(m.t==='ready'){p.r=true;pushPlayers()}
+        else if(m.t==='pick')onPick(p.n,m);
+      }
+    });
+    cn.on('close',()=>{
+      if(S.room!==r)return;
+      const k=r.players.findIndex(x=>x.conn===cn);if(k<0)return;
+      r.players.splice(k,1);pushPlayers();
+      if(r.started&&!r.over&&r.rd!==undefined&&r.players.every(x=>r.picks[x.n]))hostFinish(r.rd);
+    });
+  });
+}
+function joinRoom(){
+  if(!hasPeer())return;
+  const code=g('nd-code').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(code.length!==4)return rmsg('اكتب كود الغرفة (٤ خانات).',1);
+  if(!MY.length)return rmsg('الصق نياقك من الأعلى أول.',1);
+  const me=nick(),peer=new Peer(undefined,PO);
+  const r=S.room={host:false,code,peer,me,players:[]};
+  rmsg('جاري الاتصال بالغرفة…');
+  const fail=t=>{if(S.room===r&&!r.over)roomLeave(t)};
+  const timer=setTimeout(()=>{if(!r.joined)fail('ما لقيت الغرفة. تأكد من الكود.')},12000);
+  peer.on('error',e=>{if(!r.joined)fail(e.type==='peer-unavailable'?'ما لقيت الغرفة. تأكد من الكود.':'تعذّر الاتصال ('+e.type+').'+(NETERR.includes(e.type)?netHint():''))});
+  peer.on('open',()=>{
+    const cn=r.conn=peer.connect(RP+code,{reliable:true});
+    cn.on('open',()=>cn.send({t:'hello',n:me}));
+    cn.on('data',m=>onMsg(m,r,timer));
+    cn.on('close',()=>fail('انقطع الاتصال بالغرفة.'));
+  });
+}
+function onMsg(m,r,timer){
+  if(S.room!==r||!m)return;
+  switch(m.t){
+    case 'full':return roomLeave(m.w==='late'?'اللعبة بدأت، ما تقدر تدخل.':'الغرفة ممتلئة.');
+    case 'welcome':{
+      clearTimeout(timer);r.joined=1;r.me=m.me;S.cfg=m.cfg;S.reqs=m.reqs;
+      S.elig=eligible(S.cfg);
+      if(S.cfg.mode==='open'){const q=S.reqs[0];S.elig=S.elig.filter(x=>(!x.color||x.color===q.color)&&x.sex===q.sex&&points(x)>=q.lo&&points(x)<=q.hi)}
+      if(!S.elig.length)return roomLeave('ما عندك نياق تناسب شروط هذي الغرفة.');
+      rmsg('');fillReg();break}
+    case 'players':r.players=m.l;roomUI();break;
+    case 'start':oStart(m.calls);break;
+    case 'call':oCall(m.i);break;
+    case 'got':gotUI(m.n);break;
+    case 'res':oRes(m.i,m.rows);break;
+    case 'end':oEnd();break;
+  }
+}
+function roomGo(){
+  const r=S.room;
+  if(!r.host){r.sent=true;r.conn.send({t:'ready'});g('nd-reg').style.pointerEvents='none';g('nd-auto').disabled=true;roomUI();return}
+  if(r.started)return;
+  const c=S.cfg;
+  const calls=c.mode==='limited'?shuf(S.reqs):S.reqs.map(q=>({...q,total:RI(q.lo,q.hi),gap:RI(c.g1,c.g2)}));
+  r.started=true;toAll({t:'start',calls});oStart(calls);
+  setTimeout(()=>{if(S.room===r)hostCall(0)},1500);
+}
+function oStart(calls){
+  const r=S.room;r.started=true;S.calls=calls;
+  S.pool=S.reg.filter(Boolean).map(id=>MY.find(x=>x.id===id)).filter(Boolean);
+  S.score={};r.players.forEach(p=>{S.score[p.n]={pts:0,diff:0,time:0,wins:0,miss:0,tn:0}});
+  S.hist=[];S.i=0;show('nd-play');
+  g('nd-play').replaceChildren(E('div',{className:'res',style:'text-align:center',textContent:'استعدوا… يبدأ النداء الأول'}));
+}
+function oCall(i){S.i=i;nextCall()}
+function gotUI(n){
+  if(!S.rv||!S.chips)return;
+  const k=S.rv.findIndex(r=>r.name===n);
+  if(k>=0&&S.chips[k]){S.chips[k].lastChild.textContent='حجز ✓';S.chips[k].style.borderColor='var(--main)'}
+}
+function hostCall(i){
+  const r=S.room;r.rd=i;r.picks={};
+  toAll({t:'call',i});oCall(i);
+  r.to=setTimeout(()=>hostFinish(i),(S.cfg.secs+2.5)*1000);
+}
+function roomSend(c,t){
+  const r=S.room,call=S.calls[S.i];
+  const m={t:'pick',i:S.i,valid:!!c,diff:c?Math.abs(points(c)-call.total)+Math.abs(gapOf(c)-call.gap):0,tm:+(+t).toFixed(2),camel:c?c.name:''};
+  if(r.host)onPick(r.me,m);else{try{r.conn.send(m)}catch(e){}}
+}
+function onPick(n,m){
+  const r=S.room;if(!r||!r.host||m.i!==r.rd||r.picks[n])return;
+  r.picks[n]=m;toAll({t:'got',n});gotUI(n);
+  if(r.players.every(p=>r.picks[p.n]))hostFinish(m.i);
+}
+function hostFinish(i){
+  const r=S.room;if(!r||r.rd!==i||r.fin===i)return;
+  r.fin=i;clearTimeout(r.to);
+  const rows=r.players.map(p=>{const m=r.picks[p.n];return m?{name:p.n,valid:m.valid,diff:m.diff,t:m.tm,camel:m.camel}:{name:p.n,valid:false,diff:0,t:99,camel:''}});
+  rows.sort(cmp);toAll({t:'res',i,rows});oRes(i,rows);
+  setTimeout(()=>{
+    if(S.room!==r)return;
+    if(i+1<S.calls.length)hostCall(i+1);else{toAll({t:'end'});oEnd()}
+  },3200);
+}
+function oRes(i,rows){
+  clearInterval(S.tm);S.done=true;S.i=i;
+  rows.forEach((x,k)=>{const s=S.score[x.name];x.d=x.valid?x.diff:PEN;if(!s)return;s.tn++;s.time+=x.t;s.diff+=x.d;if(!x.valid)s.miss++;if(k===0)s.wins++});
+  S.hist.push({call:S.calls[i],rows});
+  const me=rows.find(x=>x.name===S.room.me)||{valid:false,d:PEN},last=i+1>=S.calls.length;
+  g('nd-play').replaceChildren(
+    E('div',{className:'res',textContent:`انتهى النداء ${i+1} من ${S.calls.length}`}),
+    E('div',{className:'camel',style:'text-align:center'},
+      E('div',{textContent:me.camel?'اخترت: '+me.camel:'ما حجزت ناقة'}),
+      E('div',{className:'res'+(me.valid?'':' err'),style:'font-size:1.6rem',textContent:me.valid?(me.d===0?'مطابق ✓ الفرق 0':'فرقك '+me.d):'ما حجزت ✗ عقوبة '+PEN}),
+      E('div',{className:'note',textContent:'المراكز تنكشف في النهاية'})),
+    E('div',{className:'note',style:'text-align:center',textContent:last?'النتيجة النهائية بعد لحظات…':'النداء التالي بعد لحظات…'}));
+  g('nd-play').scrollIntoView({block:'start'});
+}
+function oEnd(){
+  const r=S.room;if(!r)return;r.over=true;clearInterval(S.tm);
+  const st=Object.entries(S.score).map(([n,s])=>({n,...s})).sort((a,b)=>a.diff-b.diff||b.wins-a.wins||a.miss-b.miss);
+  const you=st.findIndex(x=>x.n===r.me),w=Math.min(S.cfg.win,st.length),medals=['🥇','🥈','🥉'];
+  g('nd-end').replaceChildren(
+    E('h2',{textContent:'النتيجة النهائية'}),
+    E('div',{className:'res'+(you<w?'':' err'),style:'font-size:1.4rem',textContent:you<w?`🏆 مبروك! جبت المركز ${you+1} وفزت`:`جبت المركز ${you+1}، والفايزين أول ${w}`}),
+    E('div',{className:'camel'},...st.map((x,k)=>E('div',{className:'sum',style:x.n===r.me?'font-weight:700;color:var(--gold)':''},
+      E('span',{textContent:`${k<w?(medals[k]||'🏅'):(k+1)+'.'} ${x.n}`}),
+      E('span',{textContent:`مجموع الفروق ${x.diff} · فاز ${x.wins} نداء · ما حجز ${x.miss}`})))),
+    E('div',{className:'note',textContent:`الترتيب بمجموع الفروق في كل النداءات (الأقل أفضل)، والنداء اللي ما انحجز فيه يضيف عقوبة ${PEN}. السرعة تحسم التعادل داخل النداء الواحد بس.`}),
+    E('details',{style:'margin:10px 0'},E('summary',{textContent:'تفاصيل كل نداء'}),...S.hist.map((h,k)=>E('div',{className:'camel'},
+      E('b',{textContent:`${k+1}. ${h.call.sex} ${h.call.color} · مجموع ${h.call.total} · تباعد ${h.call.gap}`}),
+      ...h.rows.map((x,j)=>E('div',{className:'sum',style:x.name===r.me?'font-weight:700;color:var(--gold)':''},E('span',{textContent:`${j+1}. ${x.name}`}),E('span',{textContent:x.valid?'فرق '+x.d:'ما حجز (+'+PEN+')'})))))),
+    E('button',{className:'big',textContent:'اخرج من الغرفة',onclick:()=>roomLeave()}));
+  show('nd-end');g('nd-end').scrollIntoView({block:'start'});
+}
+
+/* واجهة الدخول للغرف */
+(()=>{
+  const nameIn=E('input',{id:'nd-nick',placeholder:'اسمك',autocomplete:'off'}),codeIn=E('input',{id:'nd-code',placeholder:'مثال: K7X2',autocomplete:'off',autocapitalize:'characters'});
+  try{nameIn.value=localStorage.getItem('mzn_nick')||''}catch(e){}
+  g('nd-setup').append(E('div',{className:'camel',style:'margin-top:14px'},
+    E('h2',{textContent:'🌐 العب مع أصدقائك (غرفة)'}),
+    E('p',{className:'note',textContent:'المضيف يحدد الشروط فوق ويضغط «أنشئ غرفة» ويرسل الكود لأصدقائه، وكل واحد يدخل من جهازه وبنياقه. الأفضل المضيف يحدد أدنى وأعلى مجموع عشان تناسب نياق الكل. الذكاء الاصطناعي ما يدخل في الغرف.'}),
+    E('div',{className:'g'},L('اسمك',nameIn),L('كود الغرفة (للدخول)',codeIn)),
+    E('button',{className:'big',textContent:'أنشئ غرفة بالشروط اللي فوق',onclick:mkHost}),
+    E('button',{textContent:'ادخل غرفة بالكود',style:'margin-top:8px',onclick:joinRoom}),
+    E('p',{id:'nd-rmsg',className:'note',role:'status'})));
+})();
+
 })();
 </script>
 <script>
-(()=>{const V='2.7';
+(()=>{const V='2.8';
   try{if(localStorage.getItem('seenVersion')===V)return}catch(e){}
   const n=document.getElementById('news');if(!n.showModal)return;
   n.addEventListener('close',()=>{try{localStorage.setItem('seenVersion',V)}catch(e){}});
