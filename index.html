@@ -20,7 +20,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Tajawal,Tahoma
 main{max-width:620px;margin:auto;padding:16px}
 h1,h2{font-family:Lalezar,Tahoma,sans-serif;font-weight:400;margin:8px 0;color:var(--main)}h1{font-size:2.2rem}
 section{border-top:2px solid var(--line);padding:12px 0}
-.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 label{display:block;font-weight:700;font-size:.9rem}
 input,select,button{width:100%;font:inherit;padding:9px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 button{cursor:pointer;font-weight:700}
@@ -33,7 +33,7 @@ button{cursor:pointer;font-weight:700}
 #zoom img{display:block;width:100%}#zoom div{display:flex;gap:8px;padding:8px;position:sticky;top:0}
 .sum{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:4px 0}
 .g label{display:flex;flex-direction:column;gap:4px}.g input,.g select{height:44px}
-.tabs{display:flex;gap:8px;margin:6px 0 10px}.tabs button{flex:1;padding:10px}.tabs button.on{background:var(--main);color:var(--on);border-color:var(--main)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}.tabs button{flex:1 1 auto;padding:10px}.tabs button.on{background:var(--main);color:var(--on);border-color:var(--main)}
 .note{color:var(--mute);font-size:.92rem;margin:4px 0 10px}.res.err{color:#e05a4f}#mres{margin-top:12px;min-height:2em}#mres small{display:block;color:var(--mute);font-weight:400;margin-top:2px}
 
 .step{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin:14px 0}.step svg{margin:8px 0}
@@ -866,7 +866,7 @@ const others=()=>S.room.players.filter(p=>p.n!==S.room.me).map(p=>p.n);
 const cmp=(a,b)=>(b.valid-a.valid)||(a.valid?(a.diff-b.diff):0)||(a.t-b.t);
 const PO={config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'}]}};
 let RT=0;const NETERR=['server-error','network','socket-error','socket-closed'];
-const netHint=()=>/^https?:$/.test(location.protocol)?' تأكد من الإنترنت أو جرّب بيانات الجوال/واي فاي ثاني.':' افتح الصفحة من رابط الموقع (https) مو من معاينة الملف.';
+const netHint=()=>/^https?:$/.test(location.protocol)?' تأكد من اتصالك بالنتورك (الإنترنت)، أو جرّب بيانات الجوال/واي فاي ثاني.':' افتح الصفحة من رابط الموقع (https) مو من معاينة الملف.';
 const hasPeer=()=>{if(typeof Peer==='undefined'){rmsg('تعذّر تحميل مكتبة الاتصال. تأكد من الإنترنت وحدّث الصفحة.',1);return false}return true};
 
 const KICK_MS=5*60*1000;
@@ -1298,6 +1298,7 @@ const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const col=(n,a)=>'hsla('+(h53(norm(n),5)%360)+',75%,55%,'+a+')';
 const mkId=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
 const dur=ms=>{const m=Math.floor(ms/60000);if(m<1)return 'أقل من دقيقة';if(m<60)return ar(m)+' دقيقة';const h=Math.floor(m/60),r=m%60;return ar(h)+' ساعة'+(r?' و'+ar(r)+' دقيقة':'')};
+const NET=['network','server-error','socket-error','socket-closed'];let rt=0;
 let C=null,gen=0,msgs=[],seen=new Set(),roster=[],saveTm=0,sortTm=0,rInt=0;
 const card='border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px;';
 const nameIn=el('input',{placeholder:'اسمك',maxLength:14,autocomplete:'off'}),codeIn=el('input',{placeholder:'كود الدردشة (مثال: قبيلة الشمال)',maxLength:30,autocomplete:'off'});
@@ -1381,7 +1382,7 @@ function addMsg(m,live){
   save();
 }
 function send(k,d){
-  if(!C||(!C.host&&!(C.conn&&C.conn.open)))return st.textContent='ما فيه اتصال الحين، نعيد الاتصال…';
+  if(!C||(!C.host&&!(C.conn&&C.conn.open)))return st.textContent='ما فيه اتصال الحين، تأكد من اتصالك بالنتورك…';
   if(d.length>LIM[k])return st.textContent='الرسالة طويلة.';
   const m={id:mkId(),ts:Date.now(),k,n:C.name,d};addMsg(m,true);
   try{if(C.host)C.conns.forEach(c=>{try{c.open&&c.send({t:'msg',...m})}catch(e){}});else C.conn.send({t:'msg',id:m.id,k,d})}catch(e){st.textContent='تعذّر الإرسال.'}
@@ -1404,7 +1405,7 @@ function show(on){joinP.hidden=on;chatP.hidden=!on}
 function leave(){saveNow();if(C){C.left=true;kill(C);C=null}clearInterval(rInt);msgs=[];seen=new Set();roster=[];log.replaceChildren();st.textContent='';joinMsg.textContent='';show(false)}
 function fail(me,t){if(C!==me)return;kill(me);C=null;clearInterval(rInt);show(false);joinMsg.textContent=t}
 function enter(me,first){
-  if(C!==me)return;show(true);hdr.textContent=me.code;st.textContent='';
+  if(C!==me)return;rt=0;show(true);hdr.textContent=me.code;st.textContent='';
   if(first)render();
   clearInterval(rInt);rInt=setInterval(drawRoster,20000);
   if(me.host)pushRoster(me);else drawRoster();
@@ -1418,7 +1419,8 @@ function start(name,code,keep){
   hp.on('error',e=>{
     if(C!==me||me.host)return;
     if(e.type==='unavailable-id'){try{hp.destroy()}catch(_){}joinAs(me)}
-    else fail(me,'تعذّر الاتصال ('+e.type+'). جرّب مرة ثانية.');
+    else if(NET.includes(e.type)&&rt<3){rt++;joinMsg.textContent='تعذّر الاتصال، نعيد المحاولة… ('+ar(rt)+'/٣)';const n=name,c=code,k=keep;setTimeout(()=>{if(C===me)start(n,c,k)},1500*rt)}
+    else fail(me,'تعذّر الاتصال ('+e.type+'). تأكد من اتصالك بالنتورك وجرّب مرة ثانية.');
   });
   hp.on('disconnected',()=>{if(C===me&&me.host&&!hp.destroyed){try{hp.reconnect()}catch(e){}}});
   hp.on('connection',cn=>{
@@ -1445,7 +1447,7 @@ function start(name,code,keep){
 function joinAs(me){
   if(C!==me)return;
   const p=me.peer=new Peer(undefined,PO);let ok=0;
-  const timer=setTimeout(()=>{if(!ok)fail(me,'تعذّر الاتصال بالدردشة. جرّب مرة ثانية.')},15000);
+  const timer=setTimeout(()=>{if(!ok)fail(me,'تعذّر الاتصال بالدردشة. تأكد من اتصالك بالنتورك وجرّب مرة ثانية.')},15000);
   p.on('open',()=>{
     if(C!==me)return;
     const cn=me.conn=p.connect(me.id,{reliable:true});
@@ -1459,7 +1461,7 @@ function joinAs(me){
     });
     cn.on('close',()=>{
       if(C!==me||me.left)return;
-      clearTimeout(timer);line('انقطع الاتصال، نعيد الاتصال…');
+      clearTimeout(timer);line('انقطع الاتصال، تأكد من اتصالك بالنتورك. نعيد الاتصال…');
       const n=me.name,c=me.code;
       setTimeout(()=>{if(C===me)start(n,c,true)},400+Math.random()*1800);
     });
@@ -1467,9 +1469,20 @@ function joinAs(me){
   p.on('error',e=>{
     if(C!==me)return;
     if(e.type==='peer-unavailable'){if(ok)return;clearTimeout(timer);const n=me.name,c=me.code,k=me.keep;setTimeout(()=>{if(C===me)start(n,c,k)},500+Math.random()*800)}
-    else if(!ok)fail(me,'تعذّر الاتصال ('+e.type+').');
+    else if(!ok&&NET.includes(e.type)&&rt<3){rt++;clearTimeout(timer);joinMsg.textContent='تعذّر الاتصال، نعيد المحاولة… ('+ar(rt)+'/٣)';const n=me.name,c=me.code,k=me.keep;setTimeout(()=>{if(C===me)start(n,c,k)},1500*rt)}
+    else if(!ok)fail(me,'تعذّر الاتصال ('+e.type+'). تأكد من اتصالك بالنتورك.');
   });
 }
+})();
+</script>
+<script>
+(()=>{
+  const b=document.createElement('div');
+  b.textContent='⚠️ تأكد من اتصالك بالنتورك (الإنترنت)';
+  b.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99999;background:#e5484d;color:#fff;text-align:center;padding:10px;font-weight:700;direction:rtl;display:none';
+  document.body.append(b);
+  const upd=()=>{b.style.display=navigator.onLine===false?'block':'none'};
+  addEventListener('offline',upd);addEventListener('online',upd);upd();
 })();
 </script>
 <script>
