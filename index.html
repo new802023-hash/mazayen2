@@ -1495,6 +1495,72 @@ function joinAs(me){
 })();
 </script>
 <script>
+(()=>{
+const FB_URL=''; // رابط قاعدة بيانات Firebase للعدّاد الدقيق، مثال: https://اسم-مشروعك-default-rtdb.firebaseio.com
+const ID='mzc-presence-1',PO={config:{iceServers:[{urls:'stun:stun.l.google.com:19302'}]}};
+const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const badge=document.createElement('div');badge.className='note';badge.style.cssText='margin:4px 0;display:none';
+const h=document.querySelector('h1');
+if(h)h.insertAdjacentElement('afterend',badge);else document.body.prepend(badge);
+let last=0;
+const show=n=>{last=Date.now();badge.style.display='block';badge.textContent='🟢 المتصلين بالموقع الآن: '+ar(n>=500?'500+':n)};
+const hide=()=>{badge.style.display='none'};
+if(FB_URL){
+  const ld=u=>new Promise((ok,no)=>{const x=document.createElement('script');x.src=u;x.onload=ok;x.onerror=no;document.head.append(x)});
+  const B='https://www.gstatic.com/firebasejs/10.12.2/';
+  ld(B+'firebase-app-compat.js').then(()=>ld(B+'firebase-database-compat.js')).then(()=>{
+    firebase.initializeApp({databaseURL:FB_URL});
+    const db=firebase.database(),mine=db.ref('presence').push();
+    db.ref('.info/connected').on('value',s=>{if(s.val()){mine.onDisconnect().remove();mine.set(Date.now())}});
+    db.ref('presence').on('value',s=>show(s.numChildren()));
+    db.ref('.info/connected').on('value',s=>{if(!s.val())hide()});
+  }).catch(hide);
+  return;
+}
+if(typeof Peer==='undefined')return;
+setInterval(()=>{if(last&&Date.now()-last>75000){hide();last=0}},15000);
+let peer=null,rt=0,bt=0,hb=0;
+function cleanup(){clearTimeout(bt);clearInterval(hb);const p=peer;peer=null;try{p&&p.destroy()}catch(e){}}
+function retry(){cleanup();hide();if(rt++<5)setTimeout(run,2000*rt)}
+function run(){
+  cleanup();
+  if(navigator.onLine===false){hide();setTimeout(run,5000);return}
+  const conns=new Set(),p=peer=new Peer(ID,PO);
+  p.on('open',()=>{
+    if(peer!==p)return;rt=0;show(1);
+    const bc=()=>{const n=conns.size+1;show(n);conns.forEach(c=>{try{c.open&&c.send({t:'n',c:n})}catch(e){}})};
+    const sched=()=>{clearTimeout(bt);bt=setTimeout(bc,800)};
+    hb=setInterval(bc,30000);
+    p.on('connection',cn=>{
+      if(conns.size>=500){try{cn.close()}catch(e){}return}
+      cn.on('open',()=>{conns.add(cn);sched()});
+      cn.on('close',()=>{if(conns.delete(cn))sched()});
+      cn.on('error',()=>{if(conns.delete(cn))sched()});
+    });
+  });
+  p.on('error',e=>{
+    if(peer!==p)return;
+    if(e.type==='unavailable-id'){cleanup();join()}else retry();
+  });
+}
+function join(){
+  const p=peer=new Peer(undefined,PO);
+  p.on('open',()=>{
+    if(peer!==p)return;
+    const cn=p.connect(ID,{reliable:true});
+    cn.on('data',m=>{if(peer===p&&m&&m.t==='n'){const c=Math.round(+m.c);if(c>=1&&c<=99999){rt=0;show(c)}}});
+    cn.on('close',()=>{if(peer===p){cleanup();hide();setTimeout(run,500+Math.random()*2500)}});
+  });
+  p.on('error',e=>{
+    if(peer!==p)return;
+    if(e.type==='peer-unavailable'){cleanup();if(rt++<6)setTimeout(run,1000+Math.random()*1500)}else retry();
+  });
+}
+addEventListener('online',()=>{rt=0;run()});
+setTimeout(run,1500);
+})();
+</script>
+<script>
 (()=>{const V='3.3';
   const tip=()=>{
     if(document.getElementById('mz-browser'))return;
