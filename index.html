@@ -199,7 +199,7 @@ $('col').add(new Option('الكل',''));for(const x of COL)$('col').add(new Opti
 const num=v=>{const s=String(v).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim();return s===''||isNaN(s)?null:+s};
 const N=['الرأس','الرموش','الأذن','السنام','الرقبة','الشفاه','الأنف'];
 const points=c=>c.t.reduce((a,b)=>a+b,0);
-const el=(tag,p={},...kids)=>{const e=Object.assign(document.createElement(tag),p);e.append(...kids);return e};
+const el=(tag,p={},...kids)=>{const e=Object.assign(document.createElement(tag),p);e.append(...kids.filter(k=>k!=null&&k!==false));return e};
 
 const info=c=>'المجموع: '+points(c)+' · التباعد: '+(Math.max(...c.t)-Math.min(...c.t))+(c.h?' · التناسق: ×'+c.h.toFixed(2):'');
 function card(c,edit){
@@ -894,15 +894,16 @@ function drawRoom(){
     ...(r.prizes?.length?[E('div',{className:'camel'},E('b',{textContent:'🏆 الجوائز'}),...r.prizes.map((p,i)=>E('div',{className:'sum'},E('span',{textContent:'المركز '+(i+1)}),E('b',{textContent:p+' 💰'}))))]:[])];
   if(r.type==='call')box.push(E('div',{className:'camel'},E('b',{textContent:'الطلبات'}),...r.reqs.map((q,i)=>E('div',{className:'sum'},E('span',{textContent:`${i+1}. ${q.sex} · ${q.color}`}),E('span',{textContent:`مجموع ${q.total} · تباعد ${q.gap}`})))));
   if(ph!=='done'&&!me&&!list.some(c=>points(c)>0&&!c.warn))box.push(E('p',{className:'res err',textContent:'⚠️ ما عندك نياق. أضف نياقك وبعدها ارجع.'}),goAdd());
+  if(ph!=='done')box.push(E('div',{className:'camel'},E('b',{textContent:'👥 المشاركون ('+ids.length+')'}),...(ids.length?ids.slice().sort((x,y)=>(mem[x].at||0)-(mem[y].at||0)).map((i,k)=>E('div',{className:'sum',style:i===uid?'font-weight:700;color:var(--gold)':''},E('span',{textContent:`${k+1}. ${mem[i].name}`+(i===uid?' (أنت)':'')}))):[note('ما سجّل أحد للحين.')])));
   if(ph==='done'){
     const rk=ids.map(i=>({m:mem[i],s:score(r,mem[i]),you:i===uid})).filter(x=>x.s).sort((a,b)=>a.s.k-b.s.k);
-    box.push(E('h2',{textContent:'🏁 النتائج'}),...(rk.length?rk.map((x,k)=>E('div',{className:'sum',style:x.you?'font-weight:700;color:var(--gold)':''},E('span',{textContent:`${k+1}. ${x.m.name}`+(r.prizes?.[k]?` · 💰 ${r.prizes[k]}`:'')}),E('span',{textContent:x.s.txt}))):[note('ما شارك أحد.')]));
+    box.push(E('h2',{textContent:'🏁 النتائج'}),...(rk.length?rk.map((x,k)=>E('div',{className:'sum',style:x.you?'font-weight:700;color:var(--gold)':''},E('span',{textContent:`${k+1}. ${x.m.name}`+(canDel&&x.m.tk?` · 🎵 @${x.m.tk}`:'')+(r.prizes?.[k]?` · 💰 ${r.prizes[k]}`:'')}),E('span',{textContent:x.s.txt}))):[note('ما شارك أحد.')]));
   }else if(me)box.push(E('p',{className:'res',textContent:'✓ تم تسجيل مشاركتك. النتائج تنعلن عند انتهاء البطولة.'}));
   if(canDel&&ph!=='done')box.push(E('button',{textContent:'إنهاء وإعلان النتائج الآن',style:'margin-top:8px',onclick:()=>set(ref(db,`rooms/${cur}/closed`),true)}));
   if(canDel)box.push(E('button',{textContent:'حذف الغرفة',style:'margin-top:8px;color:#e5484d',onclick:e=>{const b=e.target;if(b.dataset.ok)remove(ref(db,'rooms/'+cur));else{b.dataset.ok=1;b.textContent='اضغط مرة ثانية للتأكيد'}}}));
   const key=cur+ph+!!me+(open.has(cur)||isAdm||!r.code),f=g('rm-form');
   g('rm-main').replaceChildren(...box,f);
-  if(key!==lastKey){lastKey=key;f.replaceChildren(...(ph==='open'&&!me?joinForm(r):[]))}
+  if(key!==lastKey){lastKey=key;let jf=[];try{jf=ph==='open'&&!me?joinForm(r):[]}catch(e){jf=[E('p',{className:'res err',textContent:'صار خطأ في عرض التسجيل: '+(e&&e.message||e)})]}f.replaceChildren(...jf)}
 }
 function best(pool,n,pen){
   const val=x=>x.total-x.gap*pen,better=(a,b)=>!b||val(a)>val(b)||(val(a)===val(b)&&a.gap<b.gap);let top=null,combos=1;
@@ -918,7 +919,7 @@ function joinForm(r){
     return[E('h2',{textContent:'🔒 الغرفة بكود'}),i,E('button',{textContent:'دخول',style:'margin-top:8px',onclick:async()=>{if(await sha(i.value.trim())===r.code){open.add(cur);lastKey='';draw()}else m.textContent='الكود غلط.'}}),m]}
   const pool=list.filter(c=>points(c)>0&&!c.warn&&fits(r.f,c));
   if(!pool.length)return list.some(c=>points(c)>0&&!c.warn)?[E('p',{className:'res err',textContent:'ما عندك نياق تناسب شروط الغرفة. أضف نياق تناسبها.'}),goAdd()]:[];
-  const nm=E('input',{value:myName(),readOnly:true,'aria-label':'اسمك'}),m=note(''),opt=c=>`${c.name} (${points(c)})`;
+  const nm=E('input',{value:myName(),readOnly:true,'aria-label':'اسمك'}),tk=E('input',{value:st.get('mztk')||'',placeholder:'@username',maxLength:25,autocomplete:'off',autocapitalize:'off',dir:'ltr','aria-label':'حساب تيك توك'}),m=note(''),opt=c=>`${c.name} (${points(c)})`;
   let ui,get;
   if(r.type==='wait'){
     const cb=pool.map(c=>E('input',{type:'checkbox',style:'width:auto'}));
@@ -936,9 +937,10 @@ function joinForm(r){
     get=()=>{const v=ss.map(s=>s.value);if(v.includes(''))return'سجّل ناقة لكل طلب.';if(new Set(v).size<v.length)return'ما تتكرر الناقة.';return v.map(id=>pool.find(c=>c.id===id))};
   }
   const ag=E('input',{type:'checkbox',style:'width:auto'});
-  return[E('h2',{textContent:'سجّل مشاركتك'}),nm,...ui,E('label',{style:'display:flex;gap:8px;align-items:center;margin-top:10px'},ag,'قرأت شروط البطولة وأوافق عليها'),E('button',{className:'big',textContent:'تسجيل',onclick:async()=>{
+  return[E('h2',{textContent:'سجّل مشاركتك'}),E('label',{},'الاسم',nm),E('label',{},'🎵 حسابك في تيك توك للتواصل معك عند الفوز (اختياري)',tk),note('يشوفه صاحب الغرفة والإدارة بس.'),...ui,E('label',{style:'display:flex;gap:8px;align-items:center;margin-top:10px'},ag,'قرأت شروط البطولة وأوافق عليها'),E('button',{className:'big',textContent:'تسجيل',onclick:async()=>{
     const x=get(),n=nm.value.trim();if(!ag.checked)return m.textContent='لازم توافق على شروط البطولة أول.';if(typeof x==='string')return m.textContent=x;if(!n)return m.textContent='اكتب اسمك.';if(!uid)return m.textContent='جاري تسجيل الدخول، جرّب بعد ثانية.';
-    st.set('mzn',n);try{await set(ref(db,`rooms/${cur}/members/${uid}`),{name:n,at:Date.now(),c:x.map(c=>({n:c.name,t:c.t}))})}catch(e){m.textContent='ما انحفظ، تأكد من الإنترنت وقواعد Firebase.'}}}),m]}
+    const tkv=tk.value.trim().replace(/^@+/,'');if(tkv&&!/^[A-Za-z0-9_.]{2,24}$/.test(tkv))return m.textContent='حساب تيك توك غير صحيح (حروف إنجليزية وأرقام و _ . بس).';
+    st.set('mzn',n);st.set('mztk',tkv);try{await set(ref(db,`rooms/${cur}/members/${uid}`),{name:n,at:Date.now(),c:x.map(c=>({n:c.name,t:c.t})),...(tkv?{tk:tkv}:{})})}catch(e){m.textContent='ما انحفظ، تأكد من الإنترنت وقواعد Firebase.'}}}),m]}
 /* إنشاء غرفة */
 function buildNew(){
   const ages=[...Array(30)].map((_,i)=>String(i+1)),S=(id,o,d)=>{const x=E('select',{id});o.forEach(y=>x.add(Array.isArray(y)?new Option(y[1],y[0]):new Option(y,y)));if(d)x.value=d;return x};
