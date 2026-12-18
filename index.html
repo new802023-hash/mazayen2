@@ -99,6 +99,7 @@ details.ex>.exb{padding:0 12px 12px}
 
 </div>
 <div id="v1">
+<section id="qadd"><h2>➕ أضف نياقك بسرعة</h2><p class="note">الصق كود النياق (يبدأ بـ MZ2:) عشان تنضاف نياقك مرة وحدة، أو ارفع البطاقات من تحت. بعدها تقدر تدخل الغرف.</p><textarea id="qin" rows="3" placeholder="الصق الكود هنا" autocapitalize="off" autocorrect="off" spellcheck="false" style="width:100%;font:inherit;padding:9px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)"></textarea><button id="qpaste" style="margin-top:8px">لصق الكود</button><p id="qmsg" class="note" role="status" aria-live="polite"></p></section>
 <section class="g">
 <label>التباعد<select id="gap"><option>1</option><option>2</option><option>3</option><option>0</option></select></label>
 <label>الجنس<select id="sex"><option value="both">أنثى وذكر</option><option>أنثى</option><option>ذكر</option></select></label>
@@ -548,6 +549,10 @@ g('shimp').onclick=async()=>{
   const b=g('shin');b.hidden=false;b.focus();
   msg('متصفحك ما سمح بالقراءة تلقائي. اضغط مطولاً في الخانة واختر «لصق» وينستورد لحاله.');
 };
+window.mzImport=doImport;
+g('qpaste').onclick=async()=>{let t=g('qin').value.trim();if(!t){try{t=(await navigator.clipboard.readText()).trim()}catch(e){}}
+  if(!t)return g('qmsg').textContent='الصق الكود في الخانة أول ثم اضغط «لصق الكود».';
+  await doImport(t);g('qmsg').textContent=g('shmsg').textContent;g('qin').value=''};
 g('shin').addEventListener('paste',e=>{
   const t=(e.clipboardData&&e.clipboardData.getData('text'))||'';
   if(t.trim()){e.preventDefault();doImport(t)}
@@ -856,6 +861,9 @@ const note=t=>E('p',{className:'note',textContent:t}),fd=t=>new Date(t).toLocale
 function phase(r){const n=Date.now();if(r.closed)return'done';if(r.regStart>n)return'soon';
   if(r.type==='call'){if(r.callAt&&n>=r.callAt)return'done';if(r.regEnd&&n>r.regEnd)return'wait';return'open'}
   return r.regEnd&&n>r.regEnd?'done':'open'}
+const goAdd=()=>E('button',{textContent:'➕ أضف نياقك الحين',style:'margin:6px 0',onclick:()=>{g('t1').click();setTimeout(()=>g('qadd').scrollIntoView({behavior:'smooth',block:'start'}),50)}});
+const delBtn=r=>E('button',{textContent:'🗑️ حذف البطولة',style:'margin-top:8px;color:#e5484d',onclick:e=>{e.stopPropagation();const b=e.target;if(b.dataset.ok){remove(ref(db,'rooms/'+r.id))}else{b.dataset.ok=1;b.textContent='اضغط مرة ثانية للتأكيد';setTimeout(()=>{delete b.dataset.ok;b.textContent='🗑️ حذف البطولة'},3000)}}});
+const bulkBtn=P=>E('button',{textContent:'🗑️ حذف كل بطولات اللاعبين ('+P.length+')',style:'margin-top:8px;color:#e5484d',onclick:async e=>{const b=e.target;if(b.dataset.ok){b.disabled=true;try{await Promise.all(P.map(r=>remove(ref(db,'rooms/'+r.id))))}catch(x){b.disabled=false;b.textContent='ما انحذفت، تأكد من الصلاحيات'}}else{b.dataset.ok=1;b.textContent='اضغط مرة ثانية لحذف الكل';setTimeout(()=>{delete b.dataset.ok;b.textContent='🗑️ حذف كل بطولات اللاعبين ('+P.length+')'},3000)}}});
 const sums=cs=>N.map((_,i)=>cs.reduce((a,c)=>a+c.t[i],0)),gp=t=>Math.max(...t)-Math.min(...t),tot=t=>t.reduce((a,b)=>a+b,0);
 function score(r,m){
   if(!m.c)return null;
@@ -871,21 +879,21 @@ function drawList(){
   const all=Object.entries(R).map(([id,r])=>({id,...r})).sort((a,b)=>(b.created||0)-(a.created||0));
   const row=r=>E('div',{className:'camel',style:'cursor:pointer'+(r.admin?';border-color:var(--gold)':''),onclick:()=>{cur=r.id;lastKey='';draw()}},
     E('b',{className:'res',textContent:(r.admin?'⭐ رسمية · ':'')+r.name}),
-    E('div',{className:'note',textContent:`${r.type==='call'?'📣 نداء':'⏳ انتظار'} · ${Object.keys(r.members||{}).length} عضو · ${r.code?'🔒 بكود':'🔓 بدون كود'} · ${PH[phase(r)]}`}));
+    E('div',{className:'note',textContent:`${r.type==='call'?'📣 نداء':'⏳ انتظار'} · ${Object.keys(r.members||{}).length} عضو · ${r.code?'🔒 بكود':'🔓 بدون كود'} · ${PH[phase(r)]}`}),...(isAdm?[delBtn(r)]:[]));
   const A=all.filter(r=>r.admin),P=all.filter(r=>!r.admin);
   const own=!isAdm&&all.some(x=>x.by===uid&&!x.admin);
   g('rm-main').replaceChildren(...(own?[note('عندك غرفة. ادخلها من «بطولات اللاعبين»، وإذا تبي تسوي غيرها احذفها أول.')]:[]),E('h2',{textContent:'⭐ بطولات الإدارة'}),...(A.length?A.map(row):[note('ما فيه بطولات إدارة حالياً.')]),
-    E('button',{textContent:(showP?'▴ ':'▾ ')+'🎮 بطولات اللاعبين ('+P.length+')',style:'margin-top:12px',onclick:()=>{showP=!showP;drawList()}}),...(showP?(P.length?P.map(row):[note('ما فيه بطولات لاعبين، سوّ أول وحدة!')]):[]));
+    E('button',{textContent:(showP?'▴ ':'▾ ')+'🎮 بطولات اللاعبين ('+P.length+')',style:'margin-top:12px',onclick:()=>{showP=!showP;drawList()}}),...(showP?(P.length?P.map(row):[note('ما فيه بطولات لاعبين، سوّ أول وحدة!')]):[]),...(isAdm&&showP&&P.length?[bulkBtn(P)]:[]));
 }
 function drawRoom(){
   const r=R[cur],ph=phase(r),mem=r.members||{},ids=Object.keys(mem),me=mem[uid],canDel=isAdm||r.by===uid;
   const box=[E('button',{textContent:'← رجوع',onclick:()=>{cur=null;draw()}}),
     E('h2',{textContent:(r.admin?'⭐ ':'')+r.name}),
     E('div',{className:'note',textContent:`${r.type==='call'?'📣 نداء':'⏳ انتظار'} · ${ids.length} عضو · ${PH[ph]}${r.code?' · 🔒':''} · المطلوب ${r.n} ${r.type==='call'?'طلبات':'نياق'} ${r.type==='call'?'· التباعد '+r.gap:'· كل نقطة تباعد تخصم '+(r.pen??100)+' نقطة'}`}),
-    ...(r.type==='wait'?[note('🏆 كيف تفوز: النتيجة = المجموع − (التباعد × الخصم اللي حدده صاحب الغرفة). الأعلى نتيجة يفوز، وعند التساوي الأقل تباعداً. زر «🤖 اختر لي» يحسبها لك.')]:[]),...(r.f?[note('📋 الشروط: '+cond(r.f))]:[]),...(r.desc?[E('p',{textContent:r.desc})]:[]),...(times(r)?[note(times(r))]:[]),
+    ...(r.type==='wait'?[note('🏆 كيف تفوز: النتيجة = المجموع − (التباعد × الخصم اللي حدده صاحب الغرفة). الأعلى نتيجة يفوز، وعند التساوي الأقل تباعداً. زر «🤖 اختر لي» يحسبها لك.')]:[]),...(r.f||r.rules?[E('div',{className:'camel',style:'border-color:var(--gold)'},E('b',{className:'res',textContent:'📜 شروط البطولة'}),...(r.f?[E('p',{style:'margin:6px 0 0',textContent:'📋 '+cond(r.f)})]:[]),E('p',{style:'margin:6px 0 0',textContent:'🎯 المطلوب: '+r.n+(r.type==='call'?' طلبات':' نياق')}),...(r.rules?[E('p',{style:'white-space:pre-wrap;margin:6px 0 0',textContent:r.rules})]:[]))]:[]),...(r.desc?[E('p',{textContent:r.desc})]:[]),...(times(r)?[note(times(r))]:[]),
     ...(r.prizes?.length?[E('div',{className:'camel'},E('b',{textContent:'🏆 الجوائز'}),...r.prizes.map((p,i)=>E('div',{className:'sum'},E('span',{textContent:'المركز '+(i+1)}),E('b',{textContent:p+' 💰'}))))]:[])];
   if(r.type==='call')box.push(E('div',{className:'camel'},E('b',{textContent:'الطلبات'}),...r.reqs.map((q,i)=>E('div',{className:'sum'},E('span',{textContent:`${i+1}. ${q.sex} · ${q.color}`}),E('span',{textContent:`مجموع ${q.total} · تباعد ${q.gap}`})))));
-  if(ph!=='done'&&!me&&!list.some(c=>points(c)>0&&!c.warn))box.push(E('p',{className:'res err',textContent:'⚠️ ما عندك نياق. حط نياقك من تبويب «بطولة انتظار» (المربع الأول) وبعدها ارجع.'}));
+  if(ph!=='done'&&!me&&!list.some(c=>points(c)>0&&!c.warn))box.push(E('p',{className:'res err',textContent:'⚠️ ما عندك نياق. أضف نياقك وبعدها ارجع.'}),goAdd());
   if(ph==='done'){
     const rk=ids.map(i=>({m:mem[i],s:score(r,mem[i]),you:i===uid})).filter(x=>x.s).sort((a,b)=>a.s.k-b.s.k);
     box.push(E('h2',{textContent:'🏁 النتائج'}),...(rk.length?rk.map((x,k)=>E('div',{className:'sum',style:x.you?'font-weight:700;color:var(--gold)':''},E('span',{textContent:`${k+1}. ${x.m.name}`+(r.prizes?.[k]?` · 💰 ${r.prizes[k]}`:'')}),E('span',{textContent:x.s.txt}))):[note('ما شارك أحد.')]));
@@ -909,7 +917,7 @@ function joinForm(r){
     const i=E('input',{placeholder:'كود الغرفة',autocomplete:'off'}),m=note('');
     return[E('h2',{textContent:'🔒 الغرفة بكود'}),i,E('button',{textContent:'دخول',style:'margin-top:8px',onclick:async()=>{if(await sha(i.value.trim())===r.code){open.add(cur);lastKey='';draw()}else m.textContent='الكود غلط.'}}),m]}
   const pool=list.filter(c=>points(c)>0&&!c.warn&&fits(r.f,c));
-  if(!pool.length)return list.some(c=>points(c)>0&&!c.warn)?[E('p',{className:'res err',textContent:'ما عندك نياق تناسب شروط الغرفة. أضف نياق تناسبها من تبويب «بطولة انتظار» (المربع الأول).'})]:[];
+  if(!pool.length)return list.some(c=>points(c)>0&&!c.warn)?[E('p',{className:'res err',textContent:'ما عندك نياق تناسب شروط الغرفة. أضف نياق تناسبها.'}),goAdd()]:[];
   const nm=E('input',{value:myName(),readOnly:true,'aria-label':'اسمك'}),m=note(''),opt=c=>`${c.name} (${points(c)})`;
   let ui,get;
   if(r.type==='wait'){
@@ -927,8 +935,9 @@ function joinForm(r){
     ui=ss.map((s,i)=>E('label',{},`طلب ${i+1}: ${r.reqs[i].sex} ${r.reqs[i].color} · ${r.reqs[i].total} · تباعد ${r.reqs[i].gap}`,s));
     get=()=>{const v=ss.map(s=>s.value);if(v.includes(''))return'سجّل ناقة لكل طلب.';if(new Set(v).size<v.length)return'ما تتكرر الناقة.';return v.map(id=>pool.find(c=>c.id===id))};
   }
-  return[E('h2',{textContent:'سجّل مشاركتك'}),nm,...ui,E('button',{className:'big',textContent:'تسجيل',onclick:async()=>{
-    const x=get(),n=nm.value.trim();if(typeof x==='string')return m.textContent=x;if(!n)return m.textContent='اكتب اسمك.';if(!uid)return m.textContent='جاري تسجيل الدخول، جرّب بعد ثانية.';
+  const ag=E('input',{type:'checkbox',style:'width:auto'});
+  return[E('h2',{textContent:'سجّل مشاركتك'}),nm,...ui,E('label',{style:'display:flex;gap:8px;align-items:center;margin-top:10px'},ag,'قرأت شروط البطولة وأوافق عليها'),E('button',{className:'big',textContent:'تسجيل',onclick:async()=>{
+    const x=get(),n=nm.value.trim();if(!ag.checked)return m.textContent='لازم توافق على شروط البطولة أول.';if(typeof x==='string')return m.textContent=x;if(!n)return m.textContent='اكتب اسمك.';if(!uid)return m.textContent='جاري تسجيل الدخول، جرّب بعد ثانية.';
     st.set('mzn',n);try{await set(ref(db,`rooms/${cur}/members/${uid}`),{name:n,at:Date.now(),c:x.map(c=>({n:c.name,t:c.t}))})}catch(e){m.textContent='ما انحفظ، تأكد من الإنترنت وقواعد Firebase.'}}}),m]}
 /* إنشاء غرفة */
 function buildNew(){
@@ -942,7 +951,7 @@ function buildNew(){
     L('اسم الغرفة',I('rm-name','اسم البطولة')),
     E('div',{className:'g'},L('النوع',E('select',{id:'rm-type'},new Option('انتظار','wait'),new Option('نداء','call'))),L('التباعد',I('rm-gap','','3')),L('خصم كل نقطة تباعد',I('rm-pen','','100')),L('عدد النياق/الطلبات',I('rm-n','','5')),L('كود الغرفة (اختياري)',I('rm-code','فاضي = بدون كود')),
       L('الجنس',S('rm-sex',[['both','أنثى وذكر'],'أنثى','ذكر'])),L('اللون',S('rm-col',[['','الكل'],...COL])),L('النوع',S('rm-src',[['','الكل'],'إنتاج','مشترى'])),
-      L('أدنى عمر',S('rm-a1',ages,'1')),L('أعلى عمر',S('rm-a2',ages,'30')),L('أدنى نقاط',I('rm-lo','اختياري')),L('أعلى نقاط',I('rm-hi','اختياري'))),note('في النداء: النقاط تحدد مجموع الطلبات (الافتراضي 1900–2100).'),adm,
+      L('أدنى عمر',S('rm-a1',ages,'1')),L('أعلى عمر',S('rm-a2',ages,'30')),L('أدنى نقاط',I('rm-lo','اختياري')),L('أعلى نقاط',I('rm-hi','اختياري'))),note('في النداء: النقاط تحدد مجموع الطلبات (الافتراضي 1900–2100).'),L('شروط البطولة (اختياري، تنعرض لكل من يبي يشارك)',E('textarea',{id:'rm-rules',rows:3,maxLength:500,placeholder:'مثال: ممنوع تغيير الاسم، التسجيل مرة وحدة...',style:'width:100%;font:inherit;padding:9px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)'})),adm,
     E('button',{className:'big',textContent:'إنشاء',onclick:async()=>{
       const v=i=>g(i).value.trim(),nn=x=>+String(x).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d))||0,name=v('rm-name');
       if(!name)return m.textContent='اكتب اسم الغرفة.';if(!uid)return m.textContent='جاري تسجيل الدخول، جرّب بعد ثانية.';
@@ -950,7 +959,7 @@ function buildNew(){
       if(!a&&Object.values(R).some(x=>x.by===uid&&!x.admin))return m.textContent='مسموح لك غرفة وحدة بس. احذف غرفتك الحالية أول.';
       const r={name:name.slice(0,40),type,gap,n,by:uid,created:Date.now(),admin:a};
       if(v('rm-code')&&!a)r.code=await sha(v('rm-code'));
-      r.f={sex:sx,col:cl,src:v('rm-src'),a1,a2};if(type==='wait'){r.gap=0;r.pen=v('rm-pen')===''?100:Math.max(0,nn(v('rm-pen')));if(lo0)r.f.lo=lo0;if(hi0)r.f.hi=hi0}
+      r.f={sex:sx,col:cl,src:v('rm-src'),a1,a2};if(v('rm-rules'))r.rules=v('rm-rules').slice(0,500);if(type==='wait'){r.gap=0;r.pen=v('rm-pen')===''?100:Math.max(0,nn(v('rm-pen')));if(lo0)r.f.lo=lo0;if(hi0)r.f.hi=hi0}
       if(type==='call')r.reqs=Array.from({length:n},()=>({sex:sx!=='both'?sx:PK(['أنثى','ذكر']),color:cl||PK(COL),total:RI(lo,hi),gap}));
       if(a){const t=i=>v(i)?new Date(v(i)).getTime():0;Object.assign(r,{desc:v('rm-desc').slice(0,300),regStart:t('rm-rs'),regEnd:t('rm-re'),callAt:t('rm-ca'),prizes:v('rm-pr').split(/[,،]/).map(s=>s.trim()).filter(Boolean)});
         for(const k of ['regStart','regEnd','callAt'])if(!r[k])delete r[k];if(!r.prizes.length)delete r.prizes;if(!r.desc)delete r.desc}
