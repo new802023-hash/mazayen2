@@ -190,7 +190,7 @@ details.ex>.exb{padding:0 12px 12px}
 const $=i=>document.getElementById(i),K='mz1',imgs={};
 let list=[];try{list=JSON.parse(localStorage.getItem(K))||[]}catch(e){}
 const clean=v=>Math.min(9999,Math.max(0,Number(v)||0));
-list=(Array.isArray(list)?list:[]).filter(c=>c&&Array.isArray(c.t)&&c.t.length===7).map(c=>({id:String(c.id),name:String(c.name??'').slice(0,40),sex:c.sex==='ذكر'?'ذكر':'أنثى',age:Number(c.age)||0,t:c.t.map(clean),warn:!!c.warn,h:Number(c.h)||0,f:String(c.f||''),err:String(c.err||''),color:String(c.color||''),src:String(c.src||''),sig:String(c.sig||'')}));
+list=(Array.isArray(list)?list:[]).filter(c=>c&&Array.isArray(c.t)&&c.t.length===7).map(c=>({id:String(c.id),name:String(c.name??'').slice(0,40),sex:c.sex==='ذكر'?'ذكر':'أنثى',age:Number(c.age)||0,t:c.t.map(clean),warn:!!c.warn,h:Number(c.h)||0,f:String(c.f||''),err:String(c.err||''),color:String(c.color||''),src:String(c.src||''),sig:String(c.sig||''),man:!!c.man,mkt:!!c.mkt}));
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(list))}catch(e){}};
 for(const id of ['amin','amax'])for(let i=1;i<=30;i++)$(id).add(new Option(i,i));
 $('amax').value=30;
@@ -216,6 +216,8 @@ function card(c,edit){
   const t=el('div',{className:'t'});
   c.t.forEach((v,i)=>{const x=el('input',{value:v,inputMode:'numeric',disabled:!edit,onchange:e=>{c.t[i]=clean(num(e.target.value));e.target.value=c.t[i];c.warn=false;d.querySelector('.warn')?.remove();d.querySelector('.tot').textContent=info(c);$('out').replaceChildren();save()}});x.setAttribute('aria-label',N[i]);t.append(el('label',{},el('small',{textContent:N[i]}),x))});
   if(c.warn&&points(c))d.append(el('div',{className:'res warn',textContent:'راجع الأرقام: المجموع أو التباعد ما طابق البطاقة'}));
+  if(c.mkt)d.append(el('div',{className:'res err',textContent:'🛒 بطاقة سوق (فيها زر شراء): ما تشارك في البطولات'}));
+  if(c.man)d.append(el('div',{className:'res warn',textContent:'✋ مضافة يدوياً: ما تشارك في البطولات'}));
   d.append(t,el('div',{className:'tot',textContent:info(c)}));
   if(c.err&&!points(c))d.append(el('div',{className:'res err',textContent:'ما انقرأت، السبب: '+c.err}));
   if(edit)d.append(el('button',{textContent:'حذف',onclick:e=>{const b=e.target;if(!b.dataset.ok){b.dataset.ok=1;b.textContent='اضغط مرة ثانية للحذف';setTimeout(()=>{delete b.dataset.ok;b.textContent='حذف'},3000);return}list=list.filter(x=>x!==c);save();render()}}));
@@ -230,10 +232,11 @@ const step=d=>{scale=Math.min(5,Math.max(1,scale+d));zi.style.width=scale*100+'%
 $('zin').onclick=()=>step(.5);$('zout').onclick=()=>step(-.5);$('zx').onclick=()=>$('zoom').style.display='none';
 
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-$('add').onclick=()=>{list.unshift({id:newId(),name:'بدون اسم',sex:'أنثى',age:0,t:[0,0,0,0,0,0,0]});save();render()};
+$('add').onclick=()=>{list.unshift({id:newId(),name:'بدون اسم',sex:'أنثى',age:0,t:[0,0,0,0,0,0,0],man:true});save();render()};
 $('clear').onclick=e=>{const b=e.target;if(b.dataset.ok){list=[];save();render();b.textContent='مسح الكل';delete b.dataset.ok}else{b.dataset.ok=1;b.textContent='اضغط مرة ثانية للتأكيد';setTimeout(()=>{delete b.dataset.ok;b.textContent='مسح الكل'},3000)}};
 
 async function shrink(f,max=1600){const bm=await createImageBitmap(f),k=Math.min(1,max/Math.max(bm.width,bm.height)),c=el('canvas',{width:bm.width*k,height:bm.height*k});c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.9))}
+async function isMarket(b){try{const bm=await createImageBitmap(b),W=200,H=Math.max(1,Math.round(bm.height*W/bm.width)),cv=el('canvas',{width:W,height:H}),cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(bm,0,0,W,H);const y0=Math.floor(H*.55),px=cx.getImageData(0,y0,W,H-y0).data;let run=0,best=0;for(let y=0;y<H-y0;y++){let n=0;for(let i=0;i<W;i++){const o=(y*W+i)*4,R=px[o],G=px[o+1],B=px[o+2];if(G>=110&&G>R*1.35&&G>B*1.35)n++}if(n>=W*.5){run++;if(run>best)best=run}else run=0}return best>=Math.max(4,H*.025)}catch(e){return false}}
 const TPL=[["2",0.65,"003999999300039866689930096400048990060000004893000000000699000000000699000000004893000000006990000000069900000003999300000159972000001599720000005998200000009972000000069960000000099986666666099999999993999999999900"],["5",0.65,"999999999990998666666660996000000000996000000000996000000000996000000000998666666200999999999700999600699990990000006990600000004890000000000693030000000696090000004890094000048990098666689930039999999500000399930000"],["6",0.65,"000399999900005999768990009986204660039840000000099600000000099600000000097200000000098666666200999999999990999960006990698400000699096000000699097200000699099600000699039840004893009986668990005999999530000039930000"],["9",0.6,"000999999000099966699930399600069990999000006993993000000999990000000999996000000999999000006999099999999999099999999999000666660999000000000999000000003996000000009990660000069990996666699930399999999300000999900000"],["3",0.63,"999999999999099999999999099999999990000000399600000003996000000039960000000399900000003999933300009999999930003333399996000000033999000000000999000000000999060000000999696000006999099999999990099999999900000999990000"],["6",0.63,"000009999900000999999990009999999999039996000069099960000006099900000000099903330000399939993300999999999930999933339996999300003999999000000999399600000999099900000999099960006999009999999990009999999900000099999000"],["7",0.58,"999999999999999999999999099999999999000000003999000000015996000000039990000000159990000000399860000000399600000004797200000006996000000006996000000048972000000069960000000489960000000699600000000699600000000693000000"],["3",0.58,"999999999999999999999999099999999990000002598400000027996000000279984000002799840000006999733200037999999730033333599996000000135999000000003999000000003999662000003999997200027999999999999990999999999600006999996000"],["6",0.58,"000069999600006999999990099999999999399972000266999720000000999300000000999323320000999579973330999999999990999953359996999510015999999300003999999300003999999300003999999720003999099999999990006999999990000699996000"],["7",0.53,"999999999999999999999999999999999999000000006999000000027999000000069986000000069960000000379840000000999600000000999600000026995200000039993000000279993000000399951000000399930000006999000000006999000000000399000000"],["3",0.63,"999999999990999999999990099999999900000003999600000039996000000099960000000399600000003999333000009999999300003333399960000000039990000000003996000000000999660000006993996000009990999999999990099999999900009999990000"],["6",0.63,"000099999000000999999990009999999990099960000069099900000006399600000000999003330000999339993300999999999930999933339996999300003999999000000999999000000999399600000999099900006993099999999990009999999900000099999000"],["6",0.63,"000099999000009999999990009999999990099960000660399900000000999600000000999003330000999339993300999999999930999933339990999300009990999000003996999000000999999600006993399900009990099999999990009999999900000999990000"],["7",0.58,"999999999999999999999999099999999999000000039990000000039990000000159860000000399600000000399600000002598400000006996000000048996000000069972000000069960000000489720000000699600000000699600000006993000000000693000000"],["7",0.55,"999999999999666666667999000000003999000000015996000000039990000000039990000000279730000000399600000006996000000006996000000027984000000069960000000069960000000489720000000699600000004895200000006993000000000693000000"],["0",0.7,"000699996000015996699510059970079950099720027990099300003990697100001790996000000696996000000699996000000699996000000699996000000699696000001796097100003990099300003990059720027950039976679930015999999510000069960000"],["9",0.63,"000999990000009999999900099999999990399600009990999000006993999000000999999000000999699300003999099933339999039999999999003399933999000033300999000000006993600000009990960000069990099999999900099999999000000999990000"],["9",0.63,"000099999000009999999900099999999990099900006993399600000999999000000999699300000999099900003999099933339999039999999999003399933999000033300999000000000999000000006993066000069990099999999900099999999900000999990000"],["8",0.68,"000399993000009999999900099960069990099600006990099600006990099600006990099720027990069973379960009999999900069997379960099732027990097200002796696000000699398400000699099600004899099999999990009999999900000399993000"],["9",0.58,"000699996000099999999600099999999990999720027999999300003999999300003999999300003999999510015999699953359999099999999999033379975999000023323999000000003999600000027999962000279993999999999990099999999600006999960000"],["8",0.63,"000999999000099999999900099990099990999600006993999000000999999000003996699300009990069933339960009999999900069993399960699330039996999000003999999000000999999000000999999600006999099999999990099999999900000999999000"],["4",0.74,"000000096000000000999300000009999300000069999300000279699300001796099300015990099300039970099300059720099300697100099300998666699766999999999999999999999993333333399530000000099300000000099300000000099300000000039300"],["0",0.68,"000039993000003999999900009999999990039840006993099600004899099600000699098400000699396000000699996000000699996000000699396000000699098400000699099600000699099600004893039840006990009999999990003999999900000039993000"],["0",0.68,"000399930000009999999300099999999900399600048930998400006990996000006990996000006990996000006990996000004893996000004893996000006990996000006990996000006990998400006990399600048930099999999900009999999300000399930000"],["9",0.65,"003999999300039986689930099840048990099600006990697200002790996000000696396000000699098400004899099999999999009999999999000266620699000000002796000000006990000000048990064000489930098666899900039999999500000399930000"],["4",0.79,"000000696000000003996000000039996000000059786000000298266000002784066000006960066000017940066000159700066000795100066000993000068400997666689866999999999995333333379731000000067200000000066000000000066000000000066000"],["1",0.32,"000000999900000000999900000000999999000033999999000099999999003399999999339999999999666666999999000000999999000000999999000000999999000000999999000000999999000000999999000000999999000000999999000000999999000000009999"],["2",0.63,"000999990000009999999900099999999990960000009990600000006993000000003999000000009996000000039990000000399960000006999300000069993000000699930000006999300000069993000000099930000000999999999999999999999990999999999990"],["0",0.68,"000399993000009999999300099999999900099840048990398400006990996000006993996000004899996000000699996000000699996000000699996000000699996000004899996000006993398400006990099840048990009999999900009999999300000399930000"],["1",0.26,"000000069600000000069999000039999999000039999999000039999999002359999999337999999999666666689999000000069999000000069999000000069999000000069999000000069999000000069999000000069999000000069999000000069999000000000399"],["1",0.3,"000000009999000000339999000000999999000000999999000000999999000066999999666699999999333333339999000000009999000000009999000000009999000000009999000000009999000000009999000000009999000000009999000000009999000000000099"],["0",0.68,"000399993000003999999300009999999900099840048990099600006993398400004899996000000699996000000699996000000699996000000699996000000699996000000699398400004899099600006993099840048990009999999900003999999300000039993000"],["2",0.63,"000099999000009999999900099999999990096000006999060000000999000000000999000000003999000000009996000000039990000006699930000069999300000699933000006999300000009993000000069990000000099999999999999999999999999999999990"]];
 function glyphGroups(data,W,H){
   const bin=new Uint8Array(W*H);
@@ -324,7 +327,7 @@ $('files').onchange=async e=>{
   const input=e.target;let files=[...input.files];input.value='';input.disabled=true;stop=false;$('stop').hidden=false;
   let sample=null,lock=null;try{sample=await window.claude?.use('sample')}catch(x){}
   try{lock=await navigator.wakeLock?.request('screen')}catch(x){}
-  let done=0,bad=0,skip=0,why='',last='',smart=!!sample;
+  let done=0,bad=0,skip=0,mk=0,why='',last='',smart=!!sample;
   const seen=new Set(list.map(c=>c.f).filter(Boolean));
   files=await fromPdf(files);
   for(let k=0;k<files.length&&!stop;k++){
@@ -338,14 +341,15 @@ $('files').onchange=async e=>{
         let local=null;try{local=await ocr(blob)}catch(y){if(!sample)throw y}
         if(local){c.t=local.t;c.age=local.age;c.warn=points(c)!==local.total;c.src=local.src;c.sig=local.sig;c.color=list.find(o=>o.color&&sameColor(o.sig,c.sig))?.color||'';if($('zz').checked)await showZoom(blob,local,c)}
         if(!local){
-          const ask='هذي بطاقة ناقة أو فحل من لعبة، وترتيبها: الاسم فوق على اليمين جنب زر «تغيير». تحته صفوف منها الجنس (أنثى أو ذكر) والعمر. في قسم «المواصفات» المجموع رقم ذهبي فوق على اليسار. حول رسمة الجمل سبع خانات، كل رقم تحت عنوانه: الرأس، الرموش، الأذن، السنام، الرقبة، الشفاه، الأنف. تحت الرسمة «التباعد» و«التناسق العام». تاريخ الاقتناء ليس المجموع. لا تخمن: ضع 0 لأي رقم غير واضح. أجب JSON فقط: {"name":"","gender":"","age":0,"total":0,"head":0,"lashes":0,"ear":0,"hump":0,"neck":0,"lips":0,"nose":0,"gap":0,"harmony":0}';
+          const ask='هذي بطاقة ناقة أو فحل من لعبة، وترتيبها: الاسم فوق على اليمين جنب زر «تغيير». تحته صفوف منها الجنس (أنثى أو ذكر) والعمر. في قسم «المواصفات» المجموع رقم ذهبي فوق على اليسار. حول رسمة الجمل سبع خانات، كل رقم تحت عنوانه: الرأس، الرموش، الأذن، السنام، الرقبة، الشفاه، الأنف. تحت الرسمة «التباعد» و«التناسق العام». تاريخ الاقتناء ليس المجموع. إذا كان العنوان «ناقة السوق» أو تحت القسم زر شراء أخضر فيه «اشتري» وسعر فاجعل market true. لا تخمن: ضع 0 لأي رقم غير واضح. أجب JSON فقط: {"name":"","gender":"","age":0,"total":0,"head":0,"lashes":0,"ear":0,"hump":0,"neck":0,"lips":0,"nose":0,"gap":0,"harmony":0,"market":false}';
           const traits=r=>['head','lashes','ear','hump','neck','lips','nose'].map(k=>clean(num(r?.[k])));
           const ok=r=>{const t=traits(r),gp=num(r?.gap);return t.every(v=>v>0)&&t.reduce((a,b)=>a+b,0)===num(r.total)&&(gp===null||Math.max(...t)-Math.min(...t)===gp)};
           let r=await sample.json(ask,{images:[blob]});
           if(!ok(r))r=await sample.json(ask,{images:[blob],modelTier:'complex'});
-          c.t=traits(r);c.warn=!ok(r);c.h=clean(num(String(r.harmony??'').replace(/[×x]/g,'')));
+          c.t=traits(r);c.mkt=r?.market===true;c.warn=!ok(r);c.h=clean(num(String(r.harmony??'').replace(/[×x]/g,'')));
           if(r.name)c.name=String(r.name).slice(0,40);if(r.gender==='أنثى'||r.gender==='ذكر')c.sex=r.gender;const ag=num(r.age);if(ag>=1&&ag<=30)c.age=ag;
         }
+        c.mkt=c.mkt||await isMarket(blob);if(c.mkt)mk++;
         done++;break;
       }catch(x){
         if(x?.code==='rate_limited'){
@@ -363,7 +367,7 @@ $('files').onchange=async e=>{
     if((done+bad)%20===0)render();
   }
   render();$('zb').hidden=true;input.disabled=false;$('stop').hidden=true;lock?.release().catch(()=>{});
-  $('status').textContent=`انقرأت ${done} بطاقة`+(bad?`، و${bad} ما انقرأت: راجعها.`:'.')+(skip?` وتخطينا ${skip} مضافة من قبل.`:'')+why+(last?' سبب الخطأ: '+last:'');
+  $('status').textContent=`انقرأت ${done} بطاقة`+(bad?`، و${bad} ما انقرأت: راجعها.`:'.')+(skip?` وتخطينا ${skip} مضافة من قبل.`:'')+(mk?` · ${mk} بطاقة سوق (فيها زر شراء) ما تنفع للبطولات.`:'')+why+(last?' سبب الخطأ: '+last:'');
 };
 $('stop').onclick=()=>{stop=true};
 
@@ -513,7 +517,7 @@ g('shcopy').onclick=()=>{
   const mine=all.filter(c=>points(c)>0);
   const skipped=all.length-mine.length;
   if(!mine.length)return msg('ما عندك بطاقات محفوظة تنسخها.');
-  const cards=mine.map(c=>[c.name,c.sex==='ذكر'?1:0,c.age||0,c.t.map(clean),COL.indexOf(c.color||''),c.src==='إنتاج'?1:c.src==='مشترى'?2:0,c.h||0,c.warn?1:0]);
+  const cards=mine.map(c=>[c.name,c.sex==='ذكر'?1:0,c.age||0,c.t.map(clean),COL.indexOf(c.color||''),c.src==='إنتاج'?1:c.src==='مشترى'?2:0,c.h||0,c.warn?1:0,(c.man?1:0)|(c.mkt?2:0)]);
   const code=enc({v:2,c:cards}),box=g('shbox');
   box.hidden=false;box.value=code;
   const ok=()=>msg('تم نسخ '+cards.length+' بطاقة'+(skipped?' (وتخطينا '+skipped+' فاضية)':'')+'. الصقها في الواتساب وأرسلها لخويك.');
@@ -529,9 +533,9 @@ async function doImport(txt){
   if(!d||!Array.isArray(d.c))return msg('الكود ناقص أو تعدّل. انسخه من جديد كامل.');
   const key=c=>c.name+'|'+c.sex+'|'+c.t.join(','),have=new Set(list.map(key)),fresh=[];let dup=0,bad=0;
   for(const o of d.c){
-    const x=Array.isArray(o)?{n:o[0],s:o[1],a:o[2],t:o[3],c:COL[o[4]],r:o[5]===1?'إنتاج':o[5]===2?'مشترى':'',h:o[6],w:o[7]}:o;
+    const x=Array.isArray(o)?{n:o[0],s:o[1],a:o[2],t:o[3],c:COL[o[4]],r:o[5]===1?'إنتاج':o[5]===2?'مشترى':'',h:o[6],w:o[7],m:o[8]|0}:o;
     if(!x||!Array.isArray(x.t)||x.t.length!==7){bad++;continue}
-    const c={id:newId(),name:String(x.n??'').slice(0,40)||'بدون اسم',sex:x.s?'ذكر':'أنثى',age:Math.min(30,Math.max(0,Math.round(num0(x.a)))),t:x.t.map(clean),warn:!!x.w,h:clean(x.h),f:'',err:'',color:'',src:'',sig:''};
+    const c={id:newId(),name:String(x.n??'').slice(0,40)||'بدون اسم',sex:x.s?'ذكر':'أنثى',age:Math.min(30,Math.max(0,Math.round(num0(x.a)))),t:x.t.map(clean),warn:!!x.w,h:clean(x.h),f:'',err:'',color:'',src:'',sig:'',man:!!(x.m&1),mkt:!!(x.m&2)};
     if(COL.includes(x.c))c.color=x.c;
     if(x.r==='إنتاج'||x.r==='مشترى')c.src=x.r;
     if(have.has(key(c))){dup++;continue}
@@ -595,9 +599,9 @@ async function pasteIt(){
   const key=c=>c.name+'|'+c.sex+'|'+c.t.join(','),have=new Set(MY.map(key)),fresh=[];let dup=0,bad=0;
   const cl=v=>Math.min(9999,Math.max(0,Number(v)||0));
   for(const o of d.c){
-    const x=Array.isArray(o)?{n:o[0],s:o[1],a:o[2],t:o[3],c:COL[o[4]],r:o[5]===1?'إنتاج':o[5]===2?'مشترى':'',w:o[7]}:o;
+    const x=Array.isArray(o)?{n:o[0],s:o[1],a:o[2],t:o[3],c:COL[o[4]],r:o[5]===1?'إنتاج':o[5]===2?'مشترى':'',w:o[7],m:o[8]|0}:o;
     if(!x||!Array.isArray(x.t)||x.t.length!==7){bad++;continue}
-    const c={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),name:String(x.n??'').slice(0,40)||'بدون اسم',sex:x.s?'ذكر':'أنثى',age:Math.min(30,Math.max(0,Math.round(Number(x.a)||0))),t:x.t.map(cl),warn:!!x.w,color:COL.includes(x.c)?x.c:'',src:(x.r==='إنتاج'||x.r==='مشترى')?x.r:''};
+    const c={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),name:String(x.n??'').slice(0,40)||'بدون اسم',sex:x.s?'ذكر':'أنثى',age:Math.min(30,Math.max(0,Math.round(Number(x.a)||0))),t:x.t.map(cl),warn:!!x.w,color:COL.includes(x.c)?x.c:'',src:(x.r==='إنتاج'||x.r==='مشترى')?x.r:'',man:!!(x.m&1),mkt:!!(x.m&2)};
     if(have.has(key(c))){dup++;continue}
     have.add(key(c));fresh.push(c);
   }
@@ -861,6 +865,7 @@ const note=t=>E('p',{className:'note',textContent:t}),fd=t=>new Date(t).toLocale
 function phase(r){const n=Date.now();if(r.closed)return'done';if(r.regStart>n)return'soon';
   if(r.type==='call'){if(r.callAt&&n>=r.callAt)return'done';if(r.regEnd&&n>r.regEnd)return'wait';return'open'}
   return r.regEnd&&n>r.regEnd?'done':'open'}
+const okRoom=c=>points(c)>0&&!c.warn&&!c.mkt&&!c.man;
 const goAdd=()=>E('button',{textContent:'➕ أضف نياقك الحين',style:'margin:6px 0',onclick:()=>{g('t1').click();setTimeout(()=>g('qadd').scrollIntoView({behavior:'smooth',block:'start'}),50)}});
 const delBtn=r=>E('button',{textContent:'🗑️ حذف البطولة',style:'margin-top:8px;color:#e5484d',onclick:e=>{e.stopPropagation();const b=e.target;if(b.dataset.ok){remove(ref(db,'rooms/'+r.id))}else{b.dataset.ok=1;b.textContent='اضغط مرة ثانية للتأكيد';setTimeout(()=>{delete b.dataset.ok;b.textContent='🗑️ حذف البطولة'},3000)}}});
 const bulkBtn=P=>E('button',{textContent:'🗑️ حذف كل بطولات اللاعبين ('+P.length+')',style:'margin-top:8px;color:#e5484d',onclick:async e=>{const b=e.target;if(b.dataset.ok){b.disabled=true;try{await Promise.all(P.map(r=>remove(ref(db,'rooms/'+r.id))))}catch(x){b.disabled=false;b.textContent='ما انحذفت، تأكد من الصلاحيات'}}else{b.dataset.ok=1;b.textContent='اضغط مرة ثانية لحذف الكل';setTimeout(()=>{delete b.dataset.ok;b.textContent='🗑️ حذف كل بطولات اللاعبين ('+P.length+')'},3000)}}});
@@ -893,7 +898,7 @@ function drawRoom(){
     ...(r.type==='wait'?[note('🏆 كيف تفوز: النتيجة = المجموع − (التباعد × الخصم اللي حدده صاحب الغرفة). الأعلى نتيجة يفوز، وعند التساوي الأقل تباعداً. زر «🤖 اختر لي» يحسبها لك.')]:[]),...(r.f||r.rules?[E('div',{className:'camel',style:'border-color:var(--gold)'},E('b',{className:'res',textContent:'📜 شروط البطولة'}),...(r.f?[E('p',{style:'margin:6px 0 0',textContent:'📋 '+cond(r.f)})]:[]),E('p',{style:'margin:6px 0 0',textContent:'🎯 المطلوب: '+r.n+(r.type==='call'?' طلبات':' نياق')}),...(r.rules?[E('p',{style:'white-space:pre-wrap;margin:6px 0 0',textContent:r.rules})]:[]))]:[]),...(r.desc?[E('p',{textContent:r.desc})]:[]),...(times(r)?[note(times(r))]:[]),
     ...(r.prizes?.length?[E('div',{className:'camel'},E('b',{textContent:'🏆 الجوائز'}),...r.prizes.map((p,i)=>E('div',{className:'sum'},E('span',{textContent:'المركز '+(i+1)}),E('b',{textContent:p+' 💰'}))))]:[])];
   if(r.type==='call')box.push(E('div',{className:'camel'},E('b',{textContent:'الطلبات'}),...r.reqs.map((q,i)=>E('div',{className:'sum'},E('span',{textContent:`${i+1}. ${q.sex} · ${q.color}`}),E('span',{textContent:`مجموع ${q.total} · تباعد ${q.gap}`})))));
-  if(ph!=='done'&&!me&&!list.some(c=>points(c)>0&&!c.warn))box.push(E('p',{className:'res err',textContent:'⚠️ ما عندك نياق. أضف نياقك وبعدها ارجع.'}),goAdd());
+  if(ph!=='done'&&!me&&!list.some(okRoom))box.push(E('p',{className:'res err',textContent:'⚠️ ما عندك نياق صالحة للبطولات. النياق المضافة يدوياً وبطاقات السوق (زر الشراء) ما تنحسب. أضف نياقك من صور البطاقات وبعدها ارجع.'}),goAdd());
   if(ph!=='done')box.push(E('div',{className:'camel'},E('b',{textContent:'👥 المشاركون ('+ids.length+')'}),...(ids.length?ids.slice().sort((x,y)=>(mem[x].at||0)-(mem[y].at||0)).map((i,k)=>E('div',{className:'sum',style:i===uid?'font-weight:700;color:var(--gold)':''},E('span',{textContent:`${k+1}. ${mem[i].name}`+(i===uid?' (أنت)':'')}))):[note('ما سجّل أحد للحين.')])));
   if(ph==='done'){
     const rk=ids.map(i=>({m:mem[i],s:score(r,mem[i]),you:i===uid})).filter(x=>x.s).sort((a,b)=>a.s.k-b.s.k);
@@ -920,8 +925,8 @@ function joinForm(r){
   if(r.code&&!open.has(cur)&&!isAdm){
     const i=E('input',{placeholder:'كود الغرفة',autocomplete:'off'}),m=note('');
     return[E('h2',{textContent:'🔒 الغرفة بكود'}),i,E('button',{textContent:'دخول',style:'margin-top:8px',onclick:async()=>{if(await sha(i.value.trim())===r.code){open.add(cur);lastKey='';draw()}else m.textContent='الكود غلط.'}}),m]}
-  const pool=list.filter(c=>points(c)>0&&!c.warn&&fits(r.f,c));
-  if(!pool.length)return list.some(c=>points(c)>0&&!c.warn)?[E('p',{className:'res err',textContent:'ما عندك نياق تناسب شروط الغرفة. أضف نياق تناسبها.'}),goAdd()]:[];
+  const pool=list.filter(c=>okRoom(c)&&fits(r.f,c));
+  if(!pool.length)return list.some(okRoom)?[E('p',{className:'res err',textContent:'ما عندك نياق تناسب شروط الغرفة. أضف نياق تناسبها.'}),goAdd()]:[];
   const nm=E('input',{value:myName(),readOnly:true,'aria-label':'اسمك'}),tk=E('input',{value:st.get('mztk')||'',placeholder:'@username',maxLength:25,autocomplete:'off',autocapitalize:'off',dir:'ltr','aria-label':'حساب تيك توك'}),m=note(''),opt=c=>`${c.name} (${points(c)})`;
   let ui,get;
   if(r.type==='wait'){
