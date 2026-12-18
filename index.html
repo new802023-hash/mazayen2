@@ -549,13 +549,10 @@ g('shin').addEventListener('paste',e=>{
 <dialog id="news" style="max-height:80vh;overflow:auto;max-width:320px;border-radius:16px;border:1px solid #888;background:#141414;color:#fff;text-align:center;direction:rtl">
 <form method="dialog" style="text-align:left;margin:0"><button style="padding:6px 16px;font-size:.9em;background:#e5484d;color:#fff;border:1px solid #e5484d;border-radius:8px">تخطي</button></form>
 <h2 style="margin-top:4px">🐪 أبشروا بالجديد!</h2>
-<p>📣 جديد: «بطولة النداء»! اختر محدود أو مفتوح، حط الشروط (العمر والجنس واللون والنوع والتباعد) وحدد عدد الطلبات، ونافس ذكاء اصطناعي بصعوبة تختارها</p>
-<p>📥 انسخ بطاقاتك من «بطولة انتظار» والصقها في «بطولة النداء»، وتنضاف نياقك كلها</p>
-<p>🎲 الطلبات تنزل عشوائي، وتسجّل ناقة لكل طلب بالضبط</p>
-<p>⏱️ استراحة ٣ ثواني بين كل نداء، والمراكز تنكشف في النهاية بمجموع الفروق (الأقل يفوز)، والسرعة تحسم التعادل داخل النداء بس</p>
-<p>✏️ قسم «التشكيلة» صار اسمه «بطولة انتظار»</p>
-<p>📖 «الشرح» صار مربعات، اضغط على أي مربع (بطولة النداء، كيف تحط نياقك…) ويجيك الشرح</p>
-<p>⚡ تحسين في السلاسة وسهولة الاستخدام، والشاشة تنزل تلقائي لكل نداء</p>
+<p>🏟️ جديد: تبويب «الغرف»! بطولات مشتركة تلعبها مع لاعبين ثانيين، انتظار أو نداء</p>
+<p>⭐ بطولات الإدارة: فيها جوائز لكل مركز، ووقت بداية ونهاية التسجيل، وإعلان النتائج. وتطلع لك مباشرة فوق</p>
+<p>🎮 بطولات اللاعبين: اضغط على الزر عشان تطلع لك، وكل لاعب يقدر يسوي غرفة وحدة</p>
+<p>🔒 تقدر تسوي غرفتك بكود أو بدون كود، وقبل ما تدخل تشوف عدد الأعضاء ونوع البطولة</p>
 </dialog>
 <script>(()=>{
 const g=i=>document.getElementById(i),E=el;
@@ -825,7 +822,7 @@ g('t4').addEventListener('click',()=>{if(!g('nd-setup').hidden)info()});
 })();
 </script>
 <script>
-(()=>{const V='2.7';
+(()=>{const V='2.8';
   try{if(localStorage.getItem('seenVersion')===V)return}catch(e){}
   const n=document.getElementById('news');if(!n.showModal)return;
   n.addEventListener('close',()=>{try{localStorage.setItem('seenVersion',V)}catch(e){}});
