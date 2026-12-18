@@ -843,7 +843,7 @@ const g=i=>document.getElementById(i),E=el,AE='admin@mazayen.app';
 const sha=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
 const st={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 let uid='';
-let R={},cur=null,lastKey='',isAdm=false,open=new Set();
+let R={},cur=null,lastKey='',isAdm=false,open=new Set(),showP=false;
 const RI=(a,b)=>Math.floor(a+Math.random()*(b-a+1)),PK=a=>a[RI(0,a.length-1)];
 const PH={soon:'🕒 قريباً',open:'🟢 التسجيل مفتوح',wait:'⏳ بانتظار النداء',done:'🏁 انتهت'};
 const note=t=>E('p',{className:'note',textContent:t}),fd=t=>new Date(t).toLocaleString('ar-SA',{dateStyle:'medium',timeStyle:'short'});
@@ -866,7 +866,7 @@ function drawList(){
     E('div',{className:'note',textContent:`${r.type==='call'?'📣 نداء':'⏳ انتظار'} · ${Object.keys(r.members||{}).length} عضو · ${r.code?'🔒 بكود':'🔓 بدون كود'} · ${PH[phase(r)]}`}));
   const A=all.filter(r=>r.admin),P=all.filter(r=>!r.admin);
   g('rm-main').replaceChildren(E('h2',{textContent:'⭐ بطولات الإدارة'}),...(A.length?A.map(row):[note('ما فيه بطولات إدارة حالياً.')]),
-    E('h2',{textContent:'🎮 بطولات اللاعبين'}),...(P.length?P.map(row):[note('ما فيه بطولات لاعبين، سوّ أول وحدة!')]));
+    E('button',{textContent:(showP?'▴ ':'▾ ')+'🎮 بطولات اللاعبين ('+P.length+')',style:'margin-top:12px',onclick:()=>{showP=!showP;drawList()}}),...(showP?(P.length?P.map(row):[note('ما فيه بطولات لاعبين، سوّ أول وحدة!')]):[]));
 }
 function drawRoom(){
   const r=R[cur],ph=phase(r),mem=r.members||{},ids=Object.keys(mem),me=mem[uid],canDel=isAdm||r.by===uid;
@@ -921,6 +921,7 @@ function buildNew(){
       const v=i=>g(i).value.trim(),nn=x=>+String(x).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d))||0,name=v('rm-name');
       if(!name)return m.textContent='اكتب اسم الغرفة.';if(!uid)return m.textContent='جاري تسجيل الدخول، جرّب بعد ثانية.';
       const a=isAdm&&g('rm-as').checked,n=Math.min(30,Math.max(1,nn(v('rm-n'))||5)),gap=nn(v('rm-gap')),type=v('rm-type'),lo=nn(v('rm-lo'))||1900,hi=Math.max(lo,nn(v('rm-hi'))||2100);
+      if(!a&&Object.values(R).some(x=>x.by===uid&&!x.admin))return m.textContent='مسموح لك غرفة وحدة بس. احذف غرفتك الحالية أول.';
       const r={name:name.slice(0,40),type,gap,n,by:uid,created:Date.now(),admin:a};
       if(v('rm-code')&&!a)r.code=await sha(v('rm-code'));
       if(type==='call')r.reqs=Array.from({length:n},()=>({sex:PK(['أنثى','ذكر']),color:PK(COL),total:RI(lo,hi),gap}));
