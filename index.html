@@ -943,6 +943,10 @@ function joinForm(r){
   return[E('h2',{textContent:'سجّل مشاركتك'}),E('label',{},'الاسم',nm),E('label',{},'🎵 حسابك في تيك توك للتواصل معك عند الفوز (اختياري)',tk),note('يشوفه صاحب الغرفة والإدارة بس.'),...ui,E('label',{style:'display:flex;gap:8px;align-items:center;margin-top:10px'},ag,'قرأت شروط البطولة وأوافق عليها'),E('button',{className:'big',textContent:'تسجيل',onclick:async()=>{
     const x=get(),n=nm.value.trim();if(!ag.checked)return m.textContent='لازم توافق على شروط البطولة أول.';if(typeof x==='string')return m.textContent=x;if(!n)return m.textContent='اكتب اسمك.';if(!uid)return m.textContent='جاري تسجيل الدخول، جرّب بعد ثانية.';
     const tkv=tk.value.trim().replace(/^@+/,'');if(tkv&&!/^[A-Za-z0-9_.]{2,24}$/.test(tkv))return m.textContent='حساب تيك توك غير صحيح (حروف إنجليزية وأرقام و _ . بس).';
+    const others=Object.entries((R[cur]&&R[cur].members)||{}).filter(([id])=>id!==uid).map(([,z])=>z);
+    if(others.some(z=>String(z.name||'').trim().toLowerCase()===n.toLowerCase()))return m.textContent='هالاسم مسجّل مسبقاً في هالغرفة. كل شخص له مشاركة وحدة.';
+    const used=new Set(others.flatMap(z=>(z.c||[]).map(q=>(q.t||[]).join(','))));
+    if(x.some(c=>used.has(c.t.join(','))))return m.textContent='إحدى النياق مسجّلة عند مشارك ثاني في هالغرفة.';
     st.set('mzn',n);st.set('mztk',tkv);try{await set(ref(db,`rooms/${cur}/members/${uid}`),{name:n,at:Date.now(),c:x.map(c=>({n:c.name,t:c.t})),...(tkv?{tk:tkv}:{})})}catch(e){m.textContent='ما انحفظ، تأكد من الإنترنت وقواعد Firebase.'}}}),m]}
 /* إنشاء غرفة */
 function showRk(c){const d=E('dialog',{style:'max-width:320px;border-radius:16px;border:1px solid #888;background:#141414;color:#fff;text-align:center;direction:rtl'});
